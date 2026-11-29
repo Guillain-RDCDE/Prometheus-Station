@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<title>Sauvegardes · Radio</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="mesh.css">
+<script src="/langue.js"></script>
+<script src="/commun.js"></script>
+<script src="mesh.js"></script>
+</head>
+<body>
+<main>
+  <div id="entete"></div>
+  <p class="intro" data-en="Before every change made from these pages, the station saves all the radio's settings. If something goes wrong, put back the settings of before: the radio gets everything back, its identity included.">Avant chaque changement fait depuis ces pages, la station garde tous les réglages de la radio. Si quelque chose ne va plus, remettez les réglages d’avant : la radio retrouve tout, son identité comprise.</p>
+  <button class="bouton secondaire" id="b-sauver" type="button" data-en="Back up now">Sauvegarder maintenant</button>
+  <p class="erreur" id="res"></p>
+  <div id="contenu"></div>
+</main>
+<script>
+// Sauvegardes de la radio (refonte du 29/11/2026) : la liste de mesh.js (sauvegardes()), toutes visibles ici, et
+// « Sauvegarder maintenant ». Remettre une sauvegarde passe par l'outil radio (la radio est arretee un moment).
+entete('sauvegardes', 'Sauvegardes', 'Backups');
+function charger() {
+  return chargerStation().then(function () {
+    var z = $('contenu'); z.innerHTML = '';
+    sauvegardes(z, charger, true);   // tout : les 30, et sans le titre (l'intro du haut le dit deja)
+  }).catch(function (e) { dire('res', false, e.message); });
+}
+$('b-sauver').onclick = function () {
+  var b = this; b.disabled = true; dire('res', true, T('Sauvegarde…', 'Backing up…'));
+  ordre('action', { quoi: 'sauvegarder' }).then(function (r) { dire('res', true, T('Sauvegardé.', 'Backed up.')); charger(); })
+    .catch(function (e) { dire('res', false, e.message); }).then(function () { b.disabled = false; });
+};
+charger();
+</script>
+</body>
+</html>

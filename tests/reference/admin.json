@@ -207,6 +207,7 @@
     },
     "mesh": {
      "attenuer": false,
+     "avance": false,
      "couleurs": false,
      "distance": false,
      "historique_jours": 90,
@@ -494,6 +495,7 @@
     "maintenant": "<variable>",
     "mesh": {
      "attenuer": false,
+     "avance": false,
      "couleurs": false,
      "distance": false,
      "historique_jours": 90,
@@ -668,6 +670,7 @@
     },
     "mesh": {
      "attenuer": false,
+     "avance": false,
      "couleurs": false,
      "distance": false,
      "historique_jours": 90,
@@ -906,6 +909,7 @@
    "code": 200,
    "reponse": {
     "attenuer": false,
+    "avance": false,
     "couleurs": false,
     "distance": false,
     "historique_jours": 90,
@@ -1167,6 +1171,7 @@
     },
     "mesh": {
      "attenuer": false,
+     "avance": false,
      "couleurs": false,
      "distance": false,
      "historique_jours": 90,

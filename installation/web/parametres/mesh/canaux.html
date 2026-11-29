@@ -46,6 +46,13 @@ function genreCle(psk) {
   return T('clé privée de ', 'private key of ') + atob(psk).length * 8 + ' bits';
 }
 
+// Qui peut lire un canal, en mots (mode simple) : cle publique (« AQ== » ou une cle d'un octet) = tout le monde
+function quiPeutLire(psk) {
+  var n = psk ? atob(psk).length : 0;
+  if (n <= 1) return T('Public : tout le monde peut lire', 'Public: everyone can read');
+  return T('Privé : seuls ceux qui ont la clé lisent', 'Private: only those with the key can read');
+}
+
 // ===================================================================== Meshtastic
 function pageMeshtastic() {
   var z = $('contenu'); z.innerHTML = '';
@@ -56,11 +63,16 @@ function pageMeshtastic() {
     var s = c.reglages, li = el('div', 'ligne-m'), h = el('div', 'haut');
     h.appendChild(el('span', 'nom', s.name || (c.role === 1 ? nomPreset() : T('Canal ', 'Channel ') + c.index)));
     h.appendChild(el('span', 'mot', c.role === 1 ? T('principal', 'primary') : T('secondaire', 'secondary')));
-    h.appendChild(el('span', 'quand', '#' + c.index));
+    if (MODE === 'complet') h.appendChild(el('span', 'quand', '#' + c.index));
     li.appendChild(h);
-    var infos = [T('Clé : ', 'Key: ') + genreCle(s.psk)];
-    var mod = s.module_settings || {};
-    infos.push(mod.position_precision ? T('position partagée (précision ', 'position shared (precision ') + mod.position_precision + ' bits)' : T('position non partagée', 'position not shared'));
+    var mod = s.module_settings || {}, infos;
+    if (MODE === 'complet') {
+      infos = [T('Clé : ', 'Key: ') + genreCle(s.psk)];
+      infos.push(mod.position_precision ? T('position partagée (précision ', 'position shared (precision ') + mod.position_precision + ' bits)' : T('position non partagée', 'position not shared'));
+    } else {
+      // Mode simple : qui peut lire, et si la position part avec les messages ; la cle et sa taille en mode avance
+      infos = [quiPeutLire(s.psk), mod.position_precision ? T('position partagée', 'position shared') : T('position non partagée', 'position not shared')];
+    }
     if (mod.is_muted) infos.push(T('muet', 'muted'));
     li.appendChild(el('div', 'infos', infos.join(' · ')));
     var cz = el('div', 'infos complet-seul', [s.uplink_enabled ? T('monte sur internet', 'uplink to internet') : '', s.downlink_enabled ? T('descend d’internet', 'downlink from internet') : ''].filter(Boolean).join(' · '));
@@ -160,8 +172,11 @@ function pageMeshCore() {
   var pris = lu.canaux.filter(function (c) { return c.nom; });
   pris.forEach(function (c) {
     var li = el('div', 'ligne-m'), h = el('div', 'haut');
-    h.appendChild(el('span', 'nom', c.nom)); h.appendChild(el('span', 'quand', '#' + c.index)); li.appendChild(h);
-    li.appendChild(el('div', 'infos', c.nom.charAt(0) === '#' ? T('secret tiré du nom', 'secret derived from the name') : c.index === 0 ? T('canal public', 'public channel') : T('secret privé', 'private secret')));
+    h.appendChild(el('span', 'nom', c.nom)); if (MODE === 'complet') h.appendChild(el('span', 'quand', '#' + c.index)); li.appendChild(h);
+    // Un canal « #nom » : son secret se deduit du nom, donc quiconque connait le nom peut le lire
+    li.appendChild(el('div', 'infos', MODE === 'complet'
+      ? (c.nom.charAt(0) === '#' ? T('secret tiré du nom', 'secret derived from the name') : c.index === 0 ? T('canal public', 'public channel') : T('secret privé', 'private secret'))
+      : (c.nom.charAt(0) === '#' ? T('Ouvert : quiconque connaît son nom peut lire', 'Open: anyone who knows its name can read') : c.index === 0 ? T('Public : tout le monde peut lire', 'Public: everyone can read') : T('Privé : seuls ceux qui ont la clé lisent', 'Private: only those with the key can read'))));
     var sec = el('div', 'secret complet-seul'), i = el('input', 'champ'); i.type = 'password'; i.readOnly = true; i.value = c.secret;
     var v = el('button', 'bouton secondaire', T('Afficher', 'Show')); v.type = 'button'; v.onclick = function () { i.type = i.type === 'password' ? 'text' : 'password'; };
     sec.appendChild(i); sec.appendChild(v); li.appendChild(sec);

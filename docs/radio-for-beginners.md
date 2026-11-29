@@ -24,21 +24,21 @@ There are two big free networks, and they **do not talk to each other**. Your ra
 | How messages travel | every radio passes messages on (up to 3 hops) | fixed **repeaters** pass messages on, handheld radios do not; messages go much further |
 | Good for | a group that brings its own radios | reaching far, where repeaters exist |
 
-The station can be on either. It switches in one tap and keeps the settings of both (Mesh section, *Overview*). If you do not know: look at what people around you use. In much of western France today, that is MeshCore.
+The station can be on either. It switches in two taps and keeps the settings of both (Radio › *Range and network*). If you do not know: look at what people around you use. In much of western France today, that is MeshCore.
 
 ## Channels: who reads your message
 
 A **channel** is like a group chat.
 
 - The **public channel** is read by **everyone** on the same network in range. Anything you write there is public, like shouting in the street. Never put a name, an address or a phone number there.
-- A **private channel** has a secret key: only the radios that have the key can read it. Share it with a **QR code** (Mesh section › *Channels*): the other person scans it with their radio's phone app.
+- A **private channel** has a secret key: only the radios that have the key can read it. Share it with a **QR code** (Radio › *Channels*): the other person scans it with their radio's phone app.
 - A **direct message** goes to one radio only, and only that radio can read it.
 
 ## Your first message
 
 1. The radio is plugged into the station (see [chapter 15](15-meshtastic-radios.md)).
 2. In **Settings › Station › Radio**, switch **Turned on**. After half a minute, the line shows the radio's name in green.
-3. Tap **Open the Mesh section**, then **Messages**.
+3. Tap **Open the radio**, then **Messages**.
 4. Leave *To: everyone*, write a few words (*Hello from the station, can anyone hear me?*), tap **Send**.
 5. Wait. Answers can take a minute: the network is slow on purpose, it trades speed for distance.
 
@@ -48,8 +48,8 @@ Messages that arrive show who sent them and when. A message that came through re
 
 - **Nobody in range.** Indoors, the radio hears much less. Put the station near a window, or higher up. A radio on a hill hears ten times further than one in a cellar.
 - **Not the same network.** Meshtastic and MeshCore do not hear each other. Ask what the others use.
-- **Not the same settings.** All radios of a network must use the same *range* setting (Meshtastic calls it a *preset*, LongFast by default). Leave the default unless your group agreed on another one.
-- **The Mesh section's *Nodes* page** lists every radio the station has heard. If it is empty, the station hears nobody yet.
+- **Not the same settings.** All radios of a network must use the same *range* (Radio › *Range and network*; Meshtastic calls it a *preset*, LongFast by default). Leave *Long* unless your group agreed on another one.
+- **Radio › *Around me*** lists every radio the station has heard. If it is empty, the station hears nobody yet.
 
 ## Words you will meet
 
@@ -67,4 +67,4 @@ Messages that arrive show who sent them and when. A message that came through re
 
 ## Going further
 
-The station can do much more: change every setting of the radio, see statistics, install the software on other people's radios without internet, look after a repeater. All of this is in the **Mesh section** ([chapter 18](18-mesh-section.md)). You never need it to send and read messages.
+The station can do much more: change every setting of the radio, see statistics, install the software on other people's radios without internet, look after a repeater. All of this is in the radio's **advanced mode**, turned on in Settings › Radio ([chapter 18](18-mesh-section.md)). You never need it to send and read messages.

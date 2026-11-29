@@ -26,6 +26,7 @@
     <p class="erreur" id="erreur"></p>
   </form>
   <div class="puces" id="canaux"></div>
+  <p class="discret haut-liste leger-seul" data-en="Tap a message to reply, hide its sender or see its route.">Touchez un message pour répondre, masquer la personne ou voir son trajet.</p>
   <div class="lignes" id="journal"></div>
   <div class="complet-seul">
     <h2 class="avec-aide"><span data-en="History">Historique</span><button class="aide-bouton" type="button" data-aide="aide-histo">?</button></h2>
@@ -72,6 +73,8 @@ function attribuerCouleurs() {
     prises[c] = true; couleurs[k] = c; n++;
   });
 }
+// Le nom du canal sur chaque message : seulement s'il y en a plusieurs (en mode simple)
+var plusieursCanaux = false;
 function afficherJournal() {
   attribuerCouleurs();
   var j = journal.slice().reverse(), canaux = (station.details || {}).canaux || [], vus = {};
@@ -79,6 +82,7 @@ function afficherJournal() {
   j.forEach(function (m) { if (!m.direct) vus[m.canal || 0] = true; });
   var choix = [['tout', T('Tout', 'All')]];
   Object.keys(vus).sort().forEach(function (i) { choix.push(['c' + i, nomCanal(+i)]); });
+  plusieursCanaux = Object.keys(vus).length > 1;
   if (j.some(function (m) { return m.direct; })) choix.push(['direct', T('Messages directs', 'Direct messages')]);
   if (!choix.some(function (c) { return c[0] === filtre; })) filtre = 'tout';
   var zc = $('canaux'); zc.innerHTML = '';
@@ -139,44 +143,66 @@ function pourAutrui(m) {
   var moi = [(station.etat || {}).nom, ((station.details || {}).moi || {}).nom].filter(Boolean).map(function (x) { return x.trim().toLowerCase(); });
   return moi.indexOf(r[1].trim().toLowerCase()) < 0;
 }
+// Un message. En mode simple : l'heure et le nombre de relais en haut a droite, et les actions (Repondre, Masquer,
+// + trajet) qui apparaissent quand on touche le message. En mode avance : la ligne du signal (SNR, RSSI) et les
+// actions toujours visibles.
+var messagesOuverts = {};
 function ligneMessage(m, repondre) {
-  var c = el('div', 'ligne-m'), haut = el('div', 'haut');
+  var c = el('div', 'ligne-m message'), haut = el('div', 'haut'), avance = MODE === 'complet';
   var qui = m.sens === 'emis' ? T('La station', 'The station') + (m.direct ? ' → ' + (m.nom_a || m.a) : '') : m.nom;
   ajouterPuce(haut, m);
   if (reglageMesh('attenuer') && pourAutrui(m)) c.classList.add('entre-autres');
+  if (m.sens === 'emis') c.classList.add('de-la-station');
   haut.appendChild(el('b', '', qui));
-  haut.appendChild(el('span', 'heure', heure(m.heure)));
   if (m.direct) haut.appendChild(el('span', 'mot', T('direct', 'direct')));
-  else if (filtre === 'tout' && m.canal !== undefined && m.canal !== null) haut.appendChild(el('span', 'mot', nomCanal(m.canal || 0)));
-  if (m.sens === 'emis') haut.appendChild(el('span', 'mot', T('envoyé', 'sent')));
+  else if (filtre === 'tout' && (avance || plusieursCanaux) && m.canal !== undefined && m.canal !== null) haut.appendChild(el('span', 'mot', nomCanal(m.canal || 0)));
   if (m.sens === 'emis' && m.statut) {
     var ST = { attente: [T('en attente de réponse', 'waiting for reply'), ''], remis: [T('remis', 'delivered'), 'bien'], echec: [T('non remis', 'not delivered'), 'alerte'] };
     var st = ST[m.statut] || [m.statut, ''];
-    haut.appendChild(el('span', 'statut ' + st[1], st[0] + (m.statut === 'echec' && m.raison && MODE === 'complet' ? ' (' + m.raison + ')' : '')));
+    haut.appendChild(el('span', 'statut ' + st[1], st[0] + (m.statut === 'echec' && m.raison && avance ? ' (' + m.raison + ')' : '')));
+  }
+  var quand = heure(m.heure);
+  if (!avance && m.sauts > 0) quand += T(' · via ', ' · via ') + sauts(m.sauts);
+  haut.appendChild(el('span', 'heure quand-msg', quand));
+  c.appendChild(haut);
+  c.appendChild(texteAvecLiens(el('div', 'texte'), m.texte));
+  var actions = el('div', 'actions-msg');
+  if (avance) {
+    var sig = [];
+    if (typeof m.snr === 'number') sig.push('SNR ' + virgule(m.snr) + ' dB');
+    if (m.rssi) sig.push('RSSI ' + m.rssi + ' dBm');
+    var s = sauts(m.sauts); if (s) sig.push(s);
+    if (sig.length) {
+      var ls = el('div', 'signal', sig.join(' · '));
+      c.appendChild(ls);
+      if (m.chemin && m.sauts > 0 && (station.mesh || {}).trajet) boutonTrajet(c, ls, m);
+    }
   }
   if (repondre && m.sens === 'recu' && m.de && station.etat.active) {
-    var rep = el('button', 'lien', T('Répondre', 'Reply')); rep.type = 'button'; rep.style.marginLeft = 'auto';
+    var rep = el('button', 'lien', T('Répondre', 'Reply')); rep.type = 'button';
     rep.onclick = function () { choisirDest('n:' + m.de, m.nom); $('texte').focus(); scrollTo(0, $('ecrire').offsetTop - 20); };
-    haut.appendChild(rep);
+    actions.appendChild(rep);
   }
   if (repondre && m.sens === 'recu' && reglageMesh('masquer')) {
     var k = cleExp(m), deja = (station.mesh.masques || []).indexOf(k) >= 0;
     var msq = el('button', 'lien', deja ? T('Ne plus masquer', 'Unhide') : T('Masquer', 'Hide')); msq.type = 'button';
     msq.title = deja ? '' : T('Replier tous les messages de ', 'Fold every message from ') + (m.nom || '?');
-    if (!haut.querySelector('.lien')) msq.style.marginLeft = 'auto';
     msq.onclick = function () { msq.disabled = true; changerMasques(k, !deja); };
-    haut.appendChild(msq);
+    actions.appendChild(msq);
   }
-  c.appendChild(haut);
-  c.appendChild(texteAvecLiens(el('div', 'texte'), m.texte));
-  var sig = [];
-  if (typeof m.snr === 'number') sig.push('SNR ' + virgule(m.snr) + ' dB');
-  if (m.rssi) sig.push('RSSI ' + m.rssi + ' dBm');
-  var s = sauts(m.sauts); if (s) sig.push(s);
-  if (sig.length) {
-    var ls = el('div', 'signal', sig.join(' · '));
-    c.appendChild(ls);
-    if (m.chemin && m.sauts > 0 && (station.mesh || {}).trajet) boutonTrajet(c, ls, m);
+  if (!avance && m.chemin && m.sauts > 0 && (station.mesh || {}).trajet) boutonTrajet(c, actions, m);
+  if (actions.childNodes.length) {
+    c.insertBefore(actions, c.querySelector('.trajet'));
+    if (!avance) {
+      // Toucher le message montre ses actions (sauf en touchant un lien, un bouton ou la carte du trajet)
+      var id = m.heure + '@' + cleExp(m);
+      actions.hidden = !messagesOuverts[id];
+      c.classList.add('touchable');
+      c.onclick = function (ev) {
+        if (ev.target.closest('a, button, .trajet')) return;
+        messagesOuverts[id] = !messagesOuverts[id]; actions.hidden = !messagesOuverts[id];
+      };
+    }
   }
   return c;
 }
@@ -436,6 +462,7 @@ function charger() {
 }
 charger().then(function () { if (demande.get('a')) { choisirDest('n:' + demande.get('a'), demande.get('nom') || demande.get('a')); $('texte').focus(); } });
 setInterval(charger, 15000);
+document.addEventListener('mode', function () { if (station) afficherJournal(); });
 </script>
 </body>
 </html>

@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<title>Portée et réseau · Radio</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="mesh.css">
+<script src="/langue.js"></script>
+<script src="/commun.js"></script>
+<script src="mesh.js"></script>
+</head>
+<body>
+<main>
+  <div id="entete"></div>
+  <p class="erreur" id="erreur-page"></p>
+  <h2 data-en="Network">Réseau</h2>
+  <div class="groupe">
+    <div class="choix deux-choix" id="c-reseau"></div>
+    <p class="explique" data-en="You must be on the same network as the radios you want to talk to. Switching takes one to three minutes without radio; the settings of each network are kept.">Il faut le même réseau que les radios avec qui on veut parler. Changer coupe la radio une à trois minutes ; les réglages de chaque réseau sont gardés.</p>
+    <button class="bouton secondaire bouton-groupe" id="b-reseau" type="button" data-outil="1" hidden></button>
+    <p class="erreur" id="res-reseau"></p>
+  </div>
+  <div id="outil"></div>
+  <p class="note" id="chargement" data-en="Reading the radio…">Lecture de la radio…</p>
+  <form id="f" hidden>
+    <h2 data-en="Range">Portée</h2>
+    <div class="groupe">
+      <div class="choix" id="c-portee"></div>
+      <p class="explique" id="x-portee"></p>
+    </div>
+    <div id="zone-region">
+      <h2 data-en="Country">Pays</h2>
+      <div class="groupe champs">
+        <select class="champ" id="region" aria-label="Pays" data-en-aria="Country"></select>
+        <p class="explique" data-en="Sets the frequencies the radio may use. In France and the rest of Europe: Europe 868 MHz.">Fixe les fréquences que la radio a le droit d’utiliser. En France et dans le reste de l’Europe : Europe 868 MHz.</p>
+      </div>
+    </div>
+    <h2 data-en="Power">Puissance</h2>
+    <div class="groupe">
+      <div class="choix deux-choix" id="c-puissance"></div>
+      <p class="explique" data-en="Maximum carries further; economical makes the battery last longer and is enough within a few hundred metres.">Le maximum porte plus loin ; l’économe fait durer la batterie et suffit à quelques centaines de mètres.</p>
+    </div>
+    <button class="bouton" id="ecrire" type="submit" data-en="Save to the radio">Enregistrer dans la radio</button>
+    <p class="erreur" id="res"></p>
+    <p class="discret"><span data-en="The radio is backed up before every change.">La radio est sauvegardée avant chaque changement.</span><br><span data-en="Frequency, bandwidth, SF…: Settings › Radio › Advanced mode, then Every setting.">Fréquence, largeur de bande, SF… : Paramètres › Radio › Mode avancé, puis Tous les réglages.</span></p>
+  </form>
+</main>
+<script>
+// Portee et reseau (refonte du 29/11/2026) : des choix en mots, pas des chiffres. Meshtastic : un preset (Courte =
+// ShortFast, Longue = LongFast, Tres longue = LongSlow), la region, la puissance (0 = le maximum permis). MeshCore :
+// le reglage europeen recommande (869,618 MHz, 62,5 kHz, SF8, CR8) ou non, la puissance. Changer de reseau passe par
+// l'outil radio, comme dans « État et réseau ». La sauvegarde avant ecriture et le garde-fou : cote station.
+entete('portee', 'Portée et réseau', 'Range and network');
+blocOutil($('outil'));
+finOutil = function () { setTimeout(charger, 3000); };   // apres un changement de reseau : relire tout
+var lu = null, schema = null, voulu = {};
+var PRESETS = { courte: 'SHORT_FAST', longue: 'LONG_FAST', tres: 'LONG_SLOW' };
+var ECONOME = 10;   // dBm : assez pour quelques centaines de metres, la batterie dure
+
+// Une rangee de choix : liste de {cle, titre, sous}, choisi = la cle actuelle ; au toucher : rappel(cle)
+function choix(zone, liste, choisi, rappel) {
+  zone.innerHTML = '';
+  liste.forEach(function (c) {
+    var b = el('button', 'option' + (c.cle === choisi ? ' choisie' : '')); b.type = 'button'; b.dataset.cle = c.cle;
+    b.setAttribute('aria-pressed', c.cle === choisi ? 'true' : 'false');
+    b.appendChild(el('b', '', c.titre)); b.appendChild(el('small', '', c.sous || ''));
+    if (c.desactive) b.disabled = true;
+    b.onclick = function () { rappel(c.cle, b); };
+    zone.appendChild(b);
+  });
+}
+function marquer(zone, cle) {
+  zone.querySelectorAll('.option').forEach(function (b) { var oui = b.dataset.cle === cle; b.classList.toggle('choisie', oui); b.setAttribute('aria-pressed', oui ? 'true' : 'false'); });
+}
+
+// ----- Reseau : toucher l'autre reseau fait apparaitre le bouton « Passer sur … » (en deux temps)
+function afficherReseau() {
+  var r = reseauActuel(), o = station.outil || {};
+  $('b-reseau').hidden = true;
+  choix($('c-reseau'), [
+    { cle: 'meshtastic', titre: 'Meshtastic', sous: T('le plus répandu', 'the most widespread') },
+    { cle: 'meshcore', titre: 'MeshCore', sous: T('relais fixes, va plus loin', 'fixed repeaters, goes further') }
+  ], r, function (cle) {
+    marquer($('c-reseau'), cle);
+    $('res-reseau').textContent = '';
+    var b = $('b-reseau');
+    b.hidden = cle === r;
+    if (cle === r) return;
+    b.dataset.cible = cle;
+    b.textContent = T('Passer sur ', 'Switch to ') + RESEAUX[cle];
+    b.dataset.bloque = ((o.versions || {})[cle] || []).length ? '0' : '1';
+    if (b.dataset.bloque === '1') dire('res-reseau', false, T('Le logiciel ', 'The ') + RESEAUX[cle] + T(' n’est pas encore sur la station : il se télécharge avec internet (mode avancé, Atelier).', ' software is not on the station yet: it downloads with internet (advanced mode, Workshop).'));
+    boutonsOutil();
+  });
+}
+deuxTemps($('b-reseau'), { texte: T('Toucher encore : la radio sera coupée 1 à 3 minutes', 'Tap again: the radio will be off for 1 to 3 minutes'), action: function () {
+  $('b-reseau').hidden = true;
+  lancerOutil('reseau', $('b-reseau').dataset.cible);
+} });
+
+// ----- Portee, pays, puissance : lus dans la radio, ecrits d'un coup
+function afficherReglages() {
+  var mt = reseauActuel() === 'meshtastic', lora = mt ? ((lu.config || {}).lora || {}) : null, moi = mt ? null : (lu.moi || {});
+  voulu = {};
+  if (mt) {
+    var actuel = lora.use_preset === false ? 'perso' : porteeMeshtastic(nomPreset(lora.modem_preset));
+    var l = [{ cle: 'courte', titre: T('Courte', 'Short'), sous: T('rapide', 'fast') }, { cle: 'longue', titre: T('Longue', 'Long'), sous: T('recommandé', 'recommended') },
+             { cle: 'tres', titre: T('Très longue', 'Very long'), sous: T('lent', 'slow') }];
+    if (!PRESETS[actuel] || nomPreset(PRESETS[actuel]) !== nomPreset(lora.modem_preset)) l.push({ cle: 'actuel', titre: T('Actuel', 'Current'), sous: lora.use_preset === false ? T('réglage à la main', 'set by hand') : nomPreset(lora.modem_preset) });
+    var cur = l.some(function (x) { return x.cle === 'actuel'; }) ? 'actuel' : actuel;
+    choix($('c-portee'), l, cur, function (cle) { if (cle === 'actuel') delete voulu.portee; else voulu.portee = cle; marquer($('c-portee'), cle); });
+    $('x-portee').textContent = T('Toutes les radios d’un groupe doivent avoir la même portée, sinon elles ne s’entendent pas. Longue (LongFast) est celle de presque tout le monde.', 'All the radios of a group must have the same range, or they do not hear each other. Long (LongFast) is the one almost everybody uses.');
+    $('zone-region').hidden = false;
+    var s = $('region'); s.innerHTML = '';
+    var valeurs = ((((schema || {}).config || {}).lora || []).filter(function (c) { return c.nom === 'region'; })[0] || {}).valeurs || ['EU_868'];
+    if (valeurs.indexOf(lora.region) < 0 && lora.region) valeurs = [lora.region].concat(valeurs);
+    valeurs.forEach(function (v) { var op = el('option', '', NOMS_REGIONS[v] ? T(NOMS_REGIONS[v][0], NOMS_REGIONS[v][1]) : v); op.value = v; s.appendChild(op); });
+    s.value = lora.region || 'UNSET';
+    s.onchange = function () { voulu.region = s.value; };
+    var p = lora.tx_power || 0, lp = [{ cle: 'econome', titre: T('Économe', 'Economical'), sous: T('la batterie dure', 'the battery lasts') }, { cle: 'max', titre: T('Maximum autorisé', 'Maximum allowed'), sous: T('porte plus loin', 'carries further') }];
+    var cp = p === 0 ? 'max' : p === ECONOME ? 'econome' : 'actuel';
+    if (cp === 'actuel') lp.push({ cle: 'actuel', titre: T('Actuel', 'Current'), sous: p + ' dBm' });
+    choix($('c-puissance'), lp, cp, function (cle) { if (cle === 'actuel') delete voulu.puissance; else voulu.puissance = cle; marquer($('c-puissance'), cle); });
+  } else {
+    var eu = moi.radio_freq && Math.abs(moi.radio_freq - MESHCORE_EUROPE.freq) < 0.001 && moi.radio_bw === MESHCORE_EUROPE.bw && moi.radio_sf === MESHCORE_EUROPE.sf && moi.radio_cr === MESHCORE_EUROPE.cr;
+    var lm = [{ cle: 'europe', titre: T('Réglage européen', 'European setting'), sous: T('recommandé · celui du réseau français', 'recommended · the French network\'s') }];
+    if (!eu) lm.push({ cle: 'actuel', titre: T('Actuel', 'Current'), sous: virgule(moi.radio_freq, 3) + ' MHz · SF' + moi.radio_sf });
+    choix($('c-portee'), lm, eu ? 'europe' : 'actuel', function (cle) { if (cle === 'europe' && !eu) voulu.portee = 'europe'; else delete voulu.portee; marquer($('c-portee'), cle); });
+    $('x-portee').textContent = T('Sous MeshCore, la portée dépend des relais fixes. Toutes les radios doivent avoir le même réglage : en Europe, presque tout le monde a le réglage européen (869,618 MHz).', 'With MeshCore, range depends on the fixed repeaters. All radios must share the same setting: in Europe almost everybody uses the European one (869.618 MHz).');
+    $('zone-region').hidden = true;
+    var maxi = moi.max_tx_power || 22, pm = moi.tx_power;
+    var lpm = [{ cle: 'econome', titre: T('Économe', 'Economical'), sous: T('la batterie dure', 'the battery lasts') }, { cle: 'max', titre: T('Maximum autorisé', 'Maximum allowed'), sous: maxi + ' dBm' }];
+    var cpm = pm === maxi ? 'max' : pm === ECONOME ? 'econome' : 'actuel';
+    if (cpm === 'actuel') lpm.push({ cle: 'actuel', titre: T('Actuel', 'Current'), sous: pm + ' dBm' });
+    choix($('c-puissance'), lpm, cpm, function (cle) { if (cle === 'actuel') delete voulu.puissance; else voulu.puissance = cle; marquer($('c-puissance'), cle); });
+  }
+}
+var NOMS_REGIONS = { EU_868: ['Europe 868 MHz (France)', 'Europe 868 MHz'], EU_433: ['Europe 433 MHz', 'Europe 433 MHz'], UK_868: ['Royaume-Uni 868 MHz', 'United Kingdom 868 MHz'],
+  US: ['États-Unis 915 MHz', 'United States 915 MHz'], UNSET: ['Non réglé (la radio n’émet pas)', 'Not set (the radio does not transmit)'] };
+// Le nom d'un preset tel que la radio l'annonce : LONG_FAST -> LongFast (comme dans details.json)
+function nomPreset(v) { return String(v || '').split('_').map(function (m) { return m.charAt(0) + m.slice(1).toLowerCase(); }).join(''); }
+
+$('f').onsubmit = function (ev) {
+  ev.preventDefault();
+  var mt = reseauActuel() === 'meshtastic', b = $('ecrire');
+  if (!Object.keys(voulu).length) { dire('res', true, T('Rien n’a changé.', 'Nothing changed.')); return; }
+  var risque = !!(voulu.portee || voulu.region);
+  if (!deuxTemps(b, { si: risque, texte: T('Toucher encore pour enregistrer', 'Tap again to save'), delai: DELAI_RISQUE,
+    avertir: function () { dire('res', false, T('Attention : les radios qui n’ont pas le même réglage n’entendront plus la station.', 'Warning: radios without the same setting will no longer hear the station.')); } })) return;
+  var p;
+  if (mt) {
+    var lora = {};
+    if (voulu.portee) { lora.use_preset = true; lora.modem_preset = PRESETS[voulu.portee]; }
+    if (voulu.region) lora.region = voulu.region;
+    if (voulu.puissance) lora.tx_power = voulu.puissance === 'max' ? 0 : ECONOME;
+    p = ordre('config-ecrire', { sections: { 'config.lora': lora } });
+  } else {
+    var v = {}, moi = lu.moi || {};
+    if (voulu.portee === 'europe') v.radio = Object.assign({}, MESHCORE_EUROPE);
+    if (voulu.puissance) v.tx_power = voulu.puissance === 'max' ? (moi.max_tx_power || 22) : ECONOME;
+    p = ordre('config-ecrire', { valeurs: v });
+  }
+  b.disabled = true; b.textContent = T('Enregistrement…', 'Saving…');
+  p.then(function (r) { dire('res', true, apresEcriture(r)); voulu = {}; setTimeout(charger, 40000); })
+    .catch(function (e) { dire('res', false, e.message); })
+    .then(function () { b.disabled = false; b.textContent = T('Enregistrer dans la radio', 'Save to the radio'); });
+};
+
+function charger() {
+  $('erreur-page').textContent = '';
+  chargerStation().then(function () {
+    afficherReseau();
+    if (!radioPrete()) throw new Error(T('La radio doit être activée et branchée pour lire sa portée.', 'The radio must be turned on and plugged in to read its range.'));
+    return Promise.all([reseauActuel() === 'meshtastic' ? api('/mesh/schema') : Promise.resolve(null), ordre('config-lire')]);
+  }).then(function (x) {
+    schema = x[0]; lu = x[1];
+    $('chargement').hidden = true; $('f').hidden = false;
+    afficherReglages();
+  }).catch(function (e) { $('chargement').hidden = true; $('erreur-page').textContent = e.message; });
+}
+charger();
+</script>
+</body>
+</html>

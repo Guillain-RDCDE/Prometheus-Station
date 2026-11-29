@@ -24,8 +24,8 @@
   <div id="import-zone" class="complet-seul"></div>
 </main>
 <script>
-// Les radios connues de la station (les « noeuds ») : liste, fiche detaillee, actions par radio.
-entete('noeuds', 'Nœuds', 'Nodes');
+// Autour de moi : les radios connues de la station (les « noeuds ») : liste, fiche detaillee, actions par radio.
+entete('noeuds', 'Autour de moi', 'Around me');
 var filtre = 'tout', ouvert = null, resultats = {};
 try { var q = new URLSearchParams(location.search).get('id'); if (q) ouvert = q; } catch (e) {}
 var TYPES_MC = { 1: T('compagnon', 'companion'), 2: T('répéteur', 'repeater'), 3: T('salon', 'room'), 4: T('capteur', 'sensor') };
@@ -65,8 +65,8 @@ function liste() {
     h.appendChild(el('span', 'quand', n.vu ? ilya(n.vu) : T('pas entendue depuis le redémarrage', 'not heard since restart')));
     b.appendChild(h);
     var infos = [];
-    if (n.materiel) infos.push(n.materiel);
-    if (typeof n.snr === 'number' && n.sauts === 0) infos.push('SNR ' + virgule(n.snr) + ' dB');
+    if (n.materiel && MODE === 'complet') infos.push(n.materiel);
+    if (typeof n.snr === 'number' && n.sauts === 0) infos.push(signal(n.snr));
     var s = sauts(n.sauts); if (s) infos.push(s);
     if (typeof n.batterie === 'number') infos.push(n.batterie > 100 ? T('sur secteur', 'external power') : T('batterie ', 'battery ') + n.batterie + ' %');
     if (n.lat && n.lon && moi.lat && moi.lon) infos.push(distance(moi, n));

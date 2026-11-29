@@ -1,34 +1,37 @@
 /* Prometheus Station - section Mesh (plan Mesh, 19/10/2026). Meme parti pris que style.css : du texte, des filets,
    du blanc ; l'accent seulement pour ce qui se touche. Repris de l'ancienne page Radio. */
 main { max-width: 760px; }
-.navmesh { display: flex; gap: 2px 16px; flex-wrap: wrap; border-bottom: 1px solid var(--trait); margin: 2px 0 6px; padding-bottom: 8px; }
-.navmesh a { font-size: .92rem; color: var(--gris); padding: 4px 0; border-bottom: 2px solid transparent; }
-.navmesh a:hover { color: var(--encre); }
-.navmesh a.ici { color: var(--encre); font-weight: 650; border-bottom-color: var(--encre); }
-
-.barre-mode { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 4px; }
-.reseau { color: var(--gris); margin: 0; font-size: .95rem; }
+.retour { display: inline-block; color: var(--accent); font-size: .95rem; margin-bottom: 2px; }
+h1 { font-size: 1.85rem; letter-spacing: -.025em; margin: 4px 0 4px; }
+/* Ligne d'etat sous le titre : un point de couleur et quelques mots */
+.reseau { display: flex; align-items: center; gap: 8px; color: var(--gris); margin: 0 0 16px; font-size: .93rem; }
+.reseau .point { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--pale); }
+.reseau .point.bien { background: var(--vert); } .reseau .point.alerte { background: var(--rouge-urgence); } .reseau .point.attente { background: var(--orange); }
 /* Le garde-fou a abandonne (la radio ne revient pas) : a l'humain d'agir, en orange */
 .avertir, .reseau.avertir { color: var(--orange); font-weight: 600; }
-.mode { display: inline-flex; border: 1px solid var(--trait); border-radius: 999px; overflow: hidden; flex: none; }
-.mode button { font: inherit; font-size: .8rem; font-weight: 600; padding: 5px 12px; border: 0; background: none; color: var(--gris); cursor: pointer; }
-.mode button.choisi { background: var(--encre); color: var(--fond); }
+.reseau.alerte { color: var(--rouge-urgence); }
+h2 { font-size: .74rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gris); margin: 26px 4px 8px; }
 /* Version legere : ce qui ne sert que rarement est cache (la complete montre tout, chaque element garde son affichage) */
 body:not(.complet) .complet-seul { display: none !important; }
 body.complet .leger-seul { display: none !important; }
 [hidden] { display: none !important; }
 
-/* Etat : un tableau de deux colonnes, separe par des filets */
-.etat { margin: 0; border-top: 1px solid var(--encre); }
-.etat div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 2px; border-bottom: 1px solid var(--trait); }
+/* Cartes (refonte du 29/11/2026, meme langage que les Parametres) : groupes, listes et tableaux d'etat sur fond blanc,
+   coins arrondis, filets fins a l'interieur */
+.groupe, .lignes, .etat { background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; overflow: hidden; box-shadow: 0 1px 2px rgba(15,23,32,.05); }
+.lignes:empty { display: none; }
+/* Etat : un tableau de deux colonnes */
+.etat { margin: 0; }
+.etat div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 14px; border-bottom: 1px solid var(--trait); }
+.etat div:last-child { border-bottom: 0; }
 .etat dt { color: var(--gris); }
 .etat dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .bien { color: var(--vert); } .alerte { color: var(--rouge-urgence); font-weight: 600; }
 .etat dd.bien { color: var(--vert); } .etat dd.alerte { color: var(--rouge-urgence); font-weight: 600; }
 
-/* Listes de lignes (noeuds, messages, canaux, sauvegardes) */
-.lignes { border-top: 1px solid var(--encre); }
-.ligne-m { padding: 13px 2px; border-bottom: 1px solid var(--trait); }
+/* Listes de lignes (radios, messages, canaux, sauvegardes) */
+.ligne-m { padding: 12px 14px; border-bottom: 1px solid var(--trait); }
+.lignes > :last-child { border-bottom: 0; }
 .ligne-m .haut { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .ligne-m .nom { font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ligne-m .court { color: var(--pale); font-weight: 400; margin-left: 4px; }
@@ -43,21 +46,22 @@ body.complet .leger-seul { display: none !important; }
 .exp-8 { background: #868e96; } .exp-9 { background: #9c6644; }
 .ligne-m .texte a.lien-texte { color: var(--accent); text-decoration: underline; overflow-wrap: anywhere; }
 /* Messages adresses a quelqu'un d'autre (« @[Pseudo] ») : en retrait, plus petits et pales */
-.ligne-m.entre-autres { padding: 7px 2px; }
+.ligne-m.entre-autres { padding: 7px 14px; }
 .ligne-m.entre-autres .haut b, .ligne-m.entre-autres .texte { color: var(--pale); font-weight: 400; }
 .ligne-m.entre-autres .texte, .ligne-m.entre-autres .signal { font-size: .85rem; }
 .ligne-m.entre-autres .puce-exp { opacity: .5; }
 /* Expediteur masque : une ligne qui resume, ses messages deplies en dessous, decales */
-.ligne-masquee { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 9px 2px; border-bottom: 1px solid var(--trait); color: var(--gris); font-size: .9rem; }
+.ligne-masquee { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 9px 14px; border-bottom: 1px solid var(--trait); color: var(--gris); font-size: .9rem; }
 .ligne-masquee .boutons { margin-left: auto; display: flex; gap: 14px; }
-.ligne-m.deplie { padding-left: 18px; }
+.ligne-m.deplie { padding-left: 30px; }
 .ligne-m .signal { color: var(--pale); font-size: .8rem; margin-top: 3px; }
 button.ligne-m { display: block; width: 100%; font: inherit; color: inherit; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--trait); cursor: pointer; }
+button.ligne-m:hover, a.ligne-m:hover, .ligne-m.touchable:hover { background: color-mix(in srgb, var(--accent) 4%, var(--carte)); }
 button.ligne-m:hover .nom { color: var(--accent); }
-.mot { font-size: .68rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--gris); border: 1px solid var(--trait); border-radius: 4px; padding: 1px 5px; white-space: nowrap; }
+.mot { font-size: .72rem; font-weight: 600; color: var(--gris); background: var(--trait); border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
 .heure { color: var(--pale); font-size: .8rem; font-variant-numeric: tabular-nums; }
 .compte { color: var(--pale); font-weight: 400; letter-spacing: 0; margin-left: 6px; }
-.rien { color: var(--gris); padding: 14px 2px; border-bottom: 1px solid var(--trait); }
+.rien { color: var(--gris); padding: 14px; margin: 0; }
 .statut { font-size: .8rem; color: var(--gris); }
 .statut.bien { color: var(--vert); } .statut.alerte { color: var(--rouge-urgence); }
 .lien { font: inherit; font-size: .85rem; color: var(--gris); background: none; border: 0; border-bottom: 1px solid var(--trait); padding: 0; cursor: pointer; }
@@ -211,3 +215,77 @@ table.tableau td.n, table.tableau th.n { text-align: right; }
   .deux, .trois { grid-template-columns: 1fr; }
   .barre-mode { flex-wrap: wrap; }
 }
+
+/* ===== Refonte du 29/11/2026 : accueil Radio, pages simples ===== */
+/* Lignes qui menent a une page : icone, titre, phrase, valeur ou nombre, chevron */
+.groupe .ligne { display: flex; align-items: center; gap: 13px; padding: 12px 14px; min-height: 58px; color: inherit; }
+.groupe .ligne + .ligne { border-top: 1px solid var(--trait); }
+.groupe a.ligne:hover { background: color-mix(in srgb, var(--accent) 5%, var(--carte)); }
+.groupe .ligne[hidden] { display: none !important; }
+.icone { width: 38px; height: 38px; border-radius: 11px; flex: none; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--accent) 13%, var(--carte)); }
+.icone svg { width: 20px; height: 20px; stroke: var(--accent); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.groupe .nom { flex: 1; min-width: 0; font-weight: 600; }
+.groupe .nom small { display: block; font-weight: 400; font-size: .86rem; color: var(--gris); line-height: 1.35; margin-top: 1px; }
+.groupe .valeur { color: var(--gris); font-size: .93rem; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chevron { color: var(--pale); flex: none; font-size: 1.2rem; line-height: 1; }
+.badge { flex: none; font-size: .8rem; font-weight: 700; min-width: 24px; text-align: center; padding: 2px 8px; border-radius: 999px; background: var(--accent); color: var(--sur-accent); }
+.badge.doux { background: var(--trait); color: var(--gris); }
+/* Le bloc « Avancé » : violet, la couleur de la famille Systeme des Parametres */
+.titre-avance { color: #7048e8; }
+.groupe.avance .icone { background: color-mix(in srgb, #7048e8 13%, var(--carte)); }
+.groupe.avance .icone svg { stroke: #7048e8; }
+.bandeau-avance { display: flex; align-items: center; gap: 10px; font-size: .86rem; font-weight: 600; color: #7048e8; background: color-mix(in srgb, #7048e8 9%, var(--carte)); padding: 9px 13px; border-radius: 10px; margin: 0 0 14px; }
+.bandeau-avance .lien { margin-left: auto; color: #7048e8; border-color: color-mix(in srgb, #7048e8 40%, transparent); }
+/* Trois chiffres en haut de l'accueil */
+.chiffres { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; box-shadow: 0 1px 2px rgba(15,23,32,.05); }
+.chiffres div { padding: 12px 13px 11px; min-width: 0; }
+.chiffres div + div { border-left: 1px solid var(--trait); }
+.chiffres b { display: block; font-size: 1.45rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chiffres span { font-size: .8rem; color: var(--gris); line-height: 1.3; display: block; }
+.maj-radio { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--accent-pale); }
+.maj-radio p { margin: 0; flex: 1; font-size: .92rem; }
+.maj-radio p span { display: block; color: var(--gris); font-size: .84rem; }
+.maj-radio .bouton { margin: 0; }
+.discret { text-align: center; font-size: .85rem; color: var(--gris); margin: 22px 8px 0; line-height: 1.5; }
+.discret b { color: var(--encre); font-weight: 600; }
+.discret.haut-liste { text-align: left; margin: 0 4px 10px; font-size: .82rem; }
+/* Mode simple : pas de lien vers le detail technique de la derniere operation (il reste en mode avance ; une
+   operation en cours ou ratee montre toujours son detail) */
+body:not(.complet) #voir-outil { display: none !important; }
+.intro { color: var(--gris); font-size: .95rem; line-height: 1.5; margin: 0 2px 14px; }
+/* Choix en mots (Portee et reseau) : des boutons cote a cote, celui en service entoure */
+.choix { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; padding: 14px 14px 10px; }
+.option { font: inherit; text-align: center; padding: 10px 6px; border-radius: 11px; border: 1px solid var(--trait); background: var(--carte); color: var(--encre); cursor: pointer; }
+.option b { display: block; font-size: .92rem; font-weight: 650; }
+.option small { display: block; color: var(--gris); font-size: .76rem; line-height: 1.3; margin-top: 2px; }
+.option.choisie { border: 2px solid var(--accent); padding: 9px 5px; color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--carte)); }
+.option:disabled { opacity: .5; cursor: default; }
+.groupe .explique { font-size: .85rem; color: var(--gris); padding: 0 14px 12px; margin: 0; line-height: 1.45; }
+.groupe .erreur:empty { display: none; }
+.groupe .erreur { margin: 0 14px 12px; }
+.bouton-groupe { display: block; width: calc(100% - 28px); margin: 0 14px 12px; }
+/* Formulaires dans une carte (Nom et position) */
+.groupe.champs { padding: 4px 14px 2px; }
+.groupe.champs .explique { padding: 0 0 12px; }
+.groupe.champs label { display: block; font-size: .85rem; font-weight: 600; color: var(--gris); margin: 12px 0 6px; }
+.groupe.champs .champ { margin: 0 0 6px; }
+.groupe.champs select.champ { margin: 12px 0 8px; }
+.interrupteur-ligne { display: flex !important; align-items: center; gap: 14px; margin: 12px 0 10px !important; cursor: pointer; }
+.interrupteur-ligne span { flex: 1; }
+.interrupteur-ligne b { display: block; color: var(--encre); font-size: 1rem; font-weight: 600; }
+.interrupteur-ligne small { display: block; color: var(--gris); font-weight: 400; font-size: .85rem; line-height: 1.4; margin-top: 2px; }
+.interrupteur { -webkit-appearance: none; appearance: none; flex: none; width: 50px; height: 30px; border-radius: 15px; background: var(--trait); position: relative; cursor: pointer; transition: background .2s ease; margin: 0; }
+.interrupteur::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s ease; }
+.interrupteur:checked { background: var(--vert); }
+.interrupteur:checked::after { transform: translateX(20px); }
+form > .bouton, main > .bouton { margin-top: 18px; }
+/* Messages : une messagerie. L'heure (et les relais) a droite ; les messages de la station legerement teintes ;
+   les actions sous le message touche (mode simple) */
+.ligne-m .haut .quand-msg { margin-left: auto; white-space: nowrap; }
+.ligne-m.de-la-station { background: color-mix(in srgb, var(--accent) 4%, var(--carte)); }
+.ligne-m.touchable { cursor: pointer; }
+.actions-msg { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin-top: 8px; }
+.actions-msg .lien { font-size: .88rem; color: var(--accent); border-bottom-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+.actions-msg .plus { margin-left: 0; }
+form#ecrire { background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; padding: 4px 14px 12px; margin-bottom: 18px; box-shadow: 0 1px 2px rgba(15,23,32,.05); }
+#canaux { margin-bottom: 10px; }

@@ -2,9 +2,9 @@
 
 *Phase 2.* The message board ([chapter 16](16-radio-message-board.md)) is the simple door to the radio, for everyone. The **Radio page** is the station's radio set, for the keeper only: what the radio hears, every channel, direct messages, its settings, the choice between the two big LoRa networks, **Meshtastic** and **MeshCore**, and the radios' software.
 
-> **Since 19 October 2026 this page is the Overview of the [Mesh section](18-mesh-section.md)**, which adds every setting, the nodes and what to ask them, channels, statistics, a workshop for any board and remote administration. Everything below still applies: the old address leads there.
+> **Since 19 October 2026 this page is part of the [radio pages](18-mesh-section.md)**, which add every setting, the radios around and what to ask them, channels, statistics, a workshop for any board and remote administration. Since 29 November 2026 its content is in **State and network** (advanced mode); the network switch is also on the simple page **Range and network**. Everything below still applies: the old address leads to the radio's home page.
 
-Open it from **Settings › Station › Radio › Open the Mesh section**. It is protected by the station's password, like the Settings.
+Open it from **Settings › Station › Radio › Open the radio**, then *State and network* (advanced mode) or *Range and network*. It is protected by the station's password, like the Settings.
 
 <p>
 <img src="images/radio-page.png" width="240" alt="Radio page: state, radios heard, messages">
@@ -120,7 +120,7 @@ Tested on a T-Echo, one way after the other: Meshtastic → MeshCore (station) w
 
 Every operation of this page (settings, network switch, software) writes what it does, line by line, into a window that scrolls while it runs, then a line says **Done** or **Failed**, with the details kept above. *Show the details of the last operation* brings them back later. Keys and passwords never appear in it: they are masked. The details are written in French, like the station's other internal messages; the tool's own output (`esptool`, `meshtastic`) is in English.
 
-> Tried again for real on 27 November 2026, after the code review: a full round trip MeshCore → Meshtastic → MeshCore from the Overview, nobody touching the radio. On the way to Meshtastic the station put the radio's private key back without ever writing it on a command line, then checked that the radio announced the same public key as before; on the way back, the MeshCore identity, the 79 contacts and the Bluetooth pairing came back by themselves. In the operation's details the private key, the channel link and the MQTT password are shown as `[masqué]` (hidden).
+> Tried again for real on 27 November 2026, after the code review: a full round trip MeshCore → Meshtastic → MeshCore from the network switch, nobody touching the radio. On the way to Meshtastic the station put the radio's private key back without ever writing it on a command line, then checked that the radio announced the same public key as before; on the way back, the MeshCore identity, the 79 contacts and the Bluetooth pairing came back by themselves. In the operation's details the private key, the channel link and the MQTT password are shown as `[masqué]` (hidden).
 
 ## How it works inside
 
@@ -167,4 +167,4 @@ Installed by `10-radio.sh` ([chapter 15](15-meshtastic-radios.md)), which also f
 | The page waits for *press reset twice* and nothing happens | press faster; its two front lights turn **red** in update mode. Unplug and plug the cable again if the station does not see it |
 | What the radio tool did | the window at the bottom of the page, or `sudo journalctl -u prometheus-radio-outil -n 50` |
 
-Next: the whole station behind this page, [chapter 18 — the Mesh section](18-mesh-section.md).
+Next: the whole station behind this page, [chapter 18 — the radio pages](18-mesh-section.md).

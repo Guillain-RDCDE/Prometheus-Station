@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<title>Nom et position · Radio</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="mesh.css">
+<script src="/langue.js"></script>
+<script src="/commun.js"></script>
+<script src="mesh.js"></script>
+</head>
+<body>
+<main>
+  <div id="entete"></div>
+  <p class="note" id="chargement" data-en="Reading the radio…">Lecture de la radio…</p>
+  <p class="erreur" id="erreur-page"></p>
+  <form class="form" id="f" hidden>
+    <h2 data-en="Name">Nom</h2>
+    <div class="groupe champs">
+      <label for="nom" data-en="Name of the station">Nom de la station</label>
+      <input class="champ" id="nom" maxlength="39" autocomplete="off">
+      <p class="explique" data-en="The name the other radios see in their list, and in front of every message the station sends.">Le nom que les autres radios voient dans leur liste, et devant chaque message de la station.</p>
+      <div id="zone-court">
+        <label for="court" data-en="Short name">Nom court</label>
+        <input class="champ" id="court" maxlength="4" autocomplete="off">
+        <p class="explique" data-en="4 letters at most (or one emoji): shown on the small screens of the radios.">4 lettres au plus (ou un émoji) : affiché sur les petits écrans des radios.</p>
+      </div>
+    </div>
+    <h2 data-en="Position">Position</h2>
+    <div class="groupe champs">
+      <label class="interrupteur-ligne"><span><b data-en="Give the station's position">Donner la position de la station</b><small data-en="The others then see how far away it is, and in which direction.">Les autres voient alors à quelle distance elle est, et dans quelle direction.</small></span><input type="checkbox" class="interrupteur" id="pos-on"></label>
+      <div id="zone-pos">
+        <div class="deux">
+          <div><label for="lat" data-en="Latitude">Latitude</label><input class="champ" id="lat" inputmode="decimal" placeholder="46,12345"></div>
+          <div><label for="lon" data-en="Longitude">Longitude</label><input class="champ" id="lon" inputmode="decimal" placeholder="-1,23456"></div>
+        </div>
+        <div class="complet-seul" id="zone-alt"><label for="alt" data-en="Altitude (m)">Altitude (m)</label><input class="champ" id="alt" inputmode="numeric"></div>
+        <p class="explique" data-en="To find them: in a map app on your phone, press and hold the place, then copy the two numbers shown (for example 46.12345, -1.23456).">Pour les trouver : dans l’application de cartes du téléphone, appuyez longuement sur l’endroit, puis recopiez les deux nombres affichés (par exemple 46,12345, -1,23456).</p>
+      </div>
+    </div>
+    <button class="bouton" id="ecrire" data-en="Save to the radio">Enregistrer dans la radio</button>
+    <p class="erreur" id="res"></p>
+  </form>
+</main>
+<script>
+// Nom et position de la radio de la station (refonte du 29/11/2026) : les deux reglages qu'un debutant a besoin de
+// faire, sur une page a part. Meshtastic : ordres « proprietaire » et « position » ; MeshCore : « config-ecrire ».
+entete('identite', 'Nom et position', 'Name and position');
+var lu = null, depart = null;
+function nombre(id) { var x = String($(id).value).trim().replace(',', '.'); return x === '' ? null : Number(x); }
+function lireForm() {
+  return { nom: $('nom').value.trim(), court: $('court').value.trim(), pos: $('pos-on').checked, lat: nombre('lat'), lon: nombre('lon'), alt: nombre('alt') };
+}
+function charger() {
+  $('chargement').hidden = false; $('erreur-page').textContent = '';
+  chargerStation().then(function () {
+    if (!radioPrete()) throw new Error(T('La radio doit être activée et branchée pour lire son nom.', 'The radio must be turned on and plugged in to read its name.'));
+    return ordre('config-lire');
+  }).then(function (r) {
+    lu = r; $('chargement').hidden = true; $('f').hidden = false;
+    var mt = reseauActuel() === 'meshtastic';
+    $('zone-court').hidden = !mt; $('zone-alt').hidden = !mt;
+    $('nom').maxLength = mt ? 39 : 31;
+    var v = function (id, x, chiffres) { $(id).value = x === undefined || x === null || x === '' ? '' : (chiffres ? virgule(x, chiffres) : x); };
+    if (mt) {
+      v('nom', lu.proprietaire.long); v('court', lu.proprietaire.court);
+      $('pos-on').checked = !!lu.position.fixe;
+      if (lu.position.fixe) { v('lat', lu.position.lat, 5); v('lon', lu.position.lon, 5); v('alt', lu.position.alt || ''); }
+    } else {
+      var moi = lu.moi || {};
+      v('nom', moi.name);
+      $('pos-on').checked = !!(moi.adv_lat || moi.adv_lon);
+      if ($('pos-on').checked) { v('lat', moi.adv_lat, 5); v('lon', moi.adv_lon, 5); }
+    }
+    $('zone-pos').hidden = !$('pos-on').checked;
+    depart = lireForm();
+  }).catch(function (e) { $('chargement').hidden = true; $('erreur-page').textContent = e.message; });
+}
+$('pos-on').onchange = function () { $('zone-pos').hidden = !this.checked; };
+$('f').onsubmit = function (ev) {
+  ev.preventDefault();
+  var a = lireForm(), mt = reseauActuel() === 'meshtastic', b = $('ecrire');
+  if (!a.nom) { dire('res', false, T('Donnez un nom à la station.', 'Give the station a name.')); return; }
+  if (mt && octets(a.court) > 4) { dire('res', false, T('Nom court : 4 lettres au plus (un émoji compte pour 4).', 'Short name: 4 letters at most (an emoji counts as 4).')); return; }
+  if (a.pos && (a.lat === null || a.lon === null || isNaN(a.lat) || isNaN(a.lon) || Math.abs(a.lat) > 90 || Math.abs(a.lon) > 180)) {
+    dire('res', false, T('La position : deux nombres, la latitude (entre -90 et 90) et la longitude (entre -180 et 180).', 'The position: two numbers, the latitude (between -90 and 90) and the longitude (between -180 and 180).')); return;
+  }
+  var nomChange = a.nom !== depart.nom || (mt && a.court !== depart.court);
+  var posChange = a.pos !== depart.pos || (a.pos && (a.lat !== depart.lat || a.lon !== depart.lon || a.alt !== depart.alt));
+  if (!nomChange && !posChange) { dire('res', true, T('Rien n’a changé.', 'Nothing changed.')); return; }
+  b.disabled = true; dire('res', true, T('Envoi à la radio…', 'Sending to the radio…'));
+  var suite;
+  if (mt) {
+    suite = Promise.resolve(null);
+    if (nomChange) suite = suite.then(function () { return ordre('proprietaire', { long: a.nom, court: a.court, licence: lu.proprietaire.licence, muet: lu.proprietaire.muet }); });
+    if (posChange) suite = suite.then(function () { return ordre('position', a.pos ? { fixe: true, lat: a.lat, lon: a.lon, alt: Math.round(a.alt || 0) } : { fixe: false }); });
+  } else {
+    var c = {};
+    if (nomChange) c.name = a.nom;
+    if (posChange) { c.lat = a.pos ? a.lat : 0; c.lon = a.pos ? a.lon : 0; }
+    suite = ordre('config-ecrire', { valeurs: c });
+  }
+  suite.then(function (r) { dire('res', true, apresEcriture(r)); depart = lireForm(); setTimeout(charger, 40000); })
+    .catch(function (e) { dire('res', false, e.message); })
+    .then(function () { b.disabled = false; });
+};
+charger();
+</script>
+</body>
+</html>

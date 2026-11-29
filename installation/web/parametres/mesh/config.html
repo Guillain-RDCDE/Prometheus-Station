@@ -25,7 +25,7 @@
 <script>
 // Configuration de la radio de la station : TOUS ses reglages (Meshtastic : generes depuis sa description ;
 // MeshCore : sa liste, plus courte). Chaque ecriture est precedee d'une sauvegarde.
-entete('config', 'Configuration', 'Settings');
+entete('config', 'Tous les réglages', 'Every setting');
 var schema = null, lu = null, formulaires = [];
 
 function charger() {
@@ -92,7 +92,7 @@ function pageMeshtastic() {
   fm.onsubmit = function (ev) { ev.preventDefault(); envoyerRadio('messages-prets', { texte: $('mp-texte').value }, 'mp-res', this); };
 
   // Tous les reglages, section par section
-  titreAvecAide(z, 'Réglages de la radio', 'Radio settings', 'Tous les réglages de la radio, section par section. La version légère montre l’essentiel ; la complète montre tout, même ce qui sert très rarement.', 'All the radio\'s settings, section by section. The light version shows the essentials; the full one shows everything, even what is very rarely used.');
+  titreAvecAide(z, 'Réglages de la radio', 'Radio settings', 'Tous les réglages de la radio, section par section, avec leur nom technique. Pour les réglages de tous les jours, la page Portée et réseau suffit.', 'Every setting of the radio, section by section, with its technical name. For everyday settings, the Range and network page is enough.');
   var ordreSections = ['lora', 'device', 'position', 'power', 'bluetooth', 'security', 'display', 'network', 'device_ui'];
   Object.keys(schema.config || {}).forEach(function (s) { if (ordreSections.indexOf(s) < 0) ordreSections.push(s); });
   ordreSections.forEach(function (s) {
@@ -102,65 +102,7 @@ function pageMeshtastic() {
   });
   barreEcriture(z, formulaires, charger);
   actionsRadio(z);
-  sauvegardes(z);
-}
-
-// Un reglage de la radio (formulaires du haut de la page) : le resultat s'ecrit sous le formulaire
-function envoyerRadio(action, p, idRes, form) {
-  var b = form && form.querySelector('.bouton'); if (b) b.disabled = true;
-  dire(idRes, true, T('Envoi à la radio…', 'Sending to the radio…'));
-  return ordre(action, p).then(function (r) { dire(idRes, true, apresEcriture(r)); return r; })
-    .catch(function (e) { dire(idRes, false, e.message); }).then(function (r) { if (b) b.disabled = false; return r; });
-}
-
-// Actions sur la radio de la station
-function actionsRadio(z) {
-  titreAvecAide(z, 'La radio de la station', 'The station radio', 'Redémarrer, mettre à l’heure, s’annoncer. Les remises à zéro (version complète) sont précédées d’une sauvegarde qu’on peut remettre ensuite.', 'Restart, set the clock, announce itself. Factory resets (full version) are preceded by a backup that can be put back afterwards.');
-  var d = el('div'); z.appendChild(d);
-  var res = el('p', 'note'); res.id = 'act-res';
-  var meshcore = reseauActuel() === 'meshcore';
-  var liste = [['redemarrer', T('Redémarrer', 'Restart'), true], ['heure', T('Mettre à l’heure de la station', 'Set the station\'s time'), false],
-               ['annonce', T('S’annoncer maintenant', 'Announce now'), false], ['sauvegarder', T('Sauvegarder les réglages', 'Back up the settings'), false]];
-  if (!meshcore) liste = liste.concat([['oublier-tout', T('Oublier toutes les radios', 'Forget all radios'), true, true], ['eteindre', T('Éteindre la radio', 'Turn the radio off'), true, true],
-                                       ['usine', T('Remise à zéro (garde l’identité)', 'Factory reset (keeps identity)'), true, true], ['usine-complete', T('Remise à zéro complète (nouvelle identité)', 'Full factory reset (new identity)'), true, true]]);
-  else liste = liste.concat([['cle', T('Afficher la clé privée', 'Show the private key'), false, true], ['usine', T('Remise à zéro', 'Factory reset'), true, true]]);
-  liste.forEach(function (a) {
-    var b = el('button', 'bouton secondaire petit' + (a[3] ? ' complet-seul' : ''), a[1]); b.type = 'button';
-    var faire = function () {
-      var action = meshcore && a[0] === 'annonce' ? ['demande', { quoi: 'annonce' }] : ['action', { quoi: a[0] }];
-      dire(res, true, T('Envoi…', 'Sending…'));
-      ordre(action[0], action[1]).then(function (r) {
-        if (r.cle) { dire(res, true, T('Clé privée (à garder secrète) : ', 'Private key (keep it secret): ') + r.cle); return; }
-        dire(res, true, apresEcriture(r));
-      }).catch(function (e) { dire(res, false, e.message); });
-    };
-    if (a[2]) deuxTemps(b, { texte: T('Toucher encore : ', 'Tap again: ') + a[1].toLowerCase(), action: faire }); else b.onclick = faire;
-    d.appendChild(b);
-  });
-  d.appendChild(res);
-}
-
-// Sauvegardes prises avant chaque changement ; les remettre passe par l'outil radio (la radio est arretee un moment)
-function sauvegardes(z) {
-  titreAvecAide(z, 'Sauvegardes des réglages', 'Settings backups', 'Les réglages gardés avant chaque changement fait ici (30 au plus par réseau). En remettre une redonne à la radio tous ses réglages d’alors, identité comprise.', 'The settings kept before every change made here (30 at most per network). Putting one back gives the radio all its settings of that time, identity included.');
-  var d = el('div', 'lignes'); z.appendChild(d);
-  blocOutil(z);
-  finOutil = function () { setTimeout(charger, 5000); };
-  api('/mesh/sauvegardes').then(function (r) {
-    var l = r.sauvegardes.filter(function (s) { return s.reseau === reseauActuel(); });
-    if (!l.length) { d.appendChild(el('p', 'rien', T('Aucune sauvegarde pour l’instant.', 'No backup yet.'))); return; }
-    l.forEach(function (s, i) {
-      var li = el('div', 'ligne-m' + (i > 4 ? ' complet-seul' : '')), h = el('div', 'haut');
-      h.appendChild(el('span', 'nom', (s.raison || s.fichier).replace(/^avant : /, T('avant : ', 'before: ')))); h.appendChild(el('span', 'quand', dateCourte(s.heure)));
-      li.appendChild(h);
-      var b = el('button', 'lien', T('Remettre ces réglages', 'Put these settings back')); b.type = 'button'; b.dataset.outil = '1';
-      deuxTemps(b, { texte: T('Toucher encore : la radio sera coupée 1 à 3 minutes', 'Tap again: the radio will be off for 1 to 3 minutes'), action: function () {
-        lancerOutil('restaurer', JSON.stringify({ fichier: s.fichier }));
-      } });
-      var liens = el('div', 'liens'); liens.appendChild(b); liens.appendChild(el('span', 'heure complet-seul', s.fichier)); li.appendChild(liens);
-      d.appendChild(li);
-    });
-  });
+  sauvegardes(z, charger);
 }
 
 // ===================================================================== MeshCore
@@ -246,7 +188,7 @@ function pageMeshCore() {
     envoyerRadio('config-ecrire', { valeurs: c }, 'mc-res', null).then(function (r) { if (r) setTimeout(charger, 4000); });
   };
   actionsRadio(z);
-  sauvegardes(z);
+  sauvegardes(z, charger);
 }
 function lireMeshCore() {
   var n = function (id) { var x = String($(id).value).trim().replace(',', '.'); return x === '' ? null : Number(x); };

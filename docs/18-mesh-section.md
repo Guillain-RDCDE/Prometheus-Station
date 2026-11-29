@@ -1,52 +1,62 @@
-# 18. The Mesh section — a complete Meshtastic and MeshCore station
+# 18. The radio pages — simple by default, everything in advanced mode
 
-*Phase 2.* Sending messages is not enough on the day the internet is gone: someone has to look after the network itself. The **Mesh section** turns the station into a full mesh-radio post: every radio it knows and what you can ask each one, every channel and its key, **every setting** of the radio, its modules, statistics kept for 90 days, the radios of other people configured over the air, and a workshop that installs Meshtastic or MeshCore on **any supported board** plugged into the station, without internet.
+*Phase 2.* Sending messages is not enough on the day the internet is gone: someone has to look after the network itself. The **radio pages** turn the station into a full mesh-radio post: every radio it knows and what you can ask each one, every channel and its key, **every setting** of the radio, its modules, statistics kept for 90 days, the radios of other people configured over the air, and a workshop that installs Meshtastic or MeshCore on **any supported board** plugged into the station, without internet.
 
-It replaces the Radio page of [chapter 17](17-radio-page.md), which became its **Overview**: nothing was lost, and chapter 17 still describes the network switch and the T-Echo operations in detail.
-
-Open it from **Settings › Station › Radio › Open the Mesh section**. It is protected by the station's password.
+Open them from **Settings › Station › Radio › Open the radio**. They are protected by the station's password. Never used a radio? Read [Radio for beginners](radio-for-beginners.md) first.
 
 <p>
-<img src="images/mesh-overview.png" width="200" alt="Mesh section: overview">
-<img src="images/mesh-node.png" width="200" alt="A node's card: everything known about it, what you can ask it">
-<img src="images/mesh-settings.png" width="200" alt="Settings: every radio setting, explained">
+<img src="images/mesh-home.png" width="200" alt="The radio's home page, simple mode">
+<img src="images/mesh-range.png" width="200" alt="Range and network: choices in words">
+<img src="images/mesh-name.png" width="200" alt="Name and position">
+<img src="images/mesh-advanced.png" width="200" alt="Advanced mode, dark theme: the Advanced block">
 </p>
 <p>
+<img src="images/mesh-node.png" width="200" alt="A radio's card: everything known about it, what you can ask it">
 <img src="images/mesh-statistics.png" width="200" alt="Statistics: airtime against the legal limit, channel use, packets">
-<img src="images/mesh-channels.png" width="200" alt="Channels and their keys">
 <img src="images/mesh-workshop.png" width="200" alt="Workshop: install any board without internet">
 </p>
 
 *(Screenshots with made-up names, places and keys.)*
 
-## Light and Full
+## Simple and advanced
 
-Every page has a **Light / Full** switch at the top. **Light** shows what you need day to day. **Full** shows everything, even what is used once a year: every single setting, technical names, keys, raw counters, and three more pages (**Modules**, **Remote**, **Technical log**). Each phone remembers its choice.
+Since 29 November 2026 the radio pages are **simple by default**: what you need day to day, in plain words, without jargon (a signal is *strong*, *fair* or *weak*, not *6.5 dB*; a channel is *public* or *private*, not *a 256-bit key*).
+
+**Advanced mode** shows everything, even what is used once a year: every single setting with its technical name, the keys, raw counters, and seven more pages. It is turned on in **Settings › Radio › Advanced mode**, and **only there**: the radio pages never offer it, so nobody switches to it by accident. When it is on, the radio's home page says so, with **Back to simple mode**.
 
 ## The pages
 
-| Page | Light | Full adds |
-|---|---|---|
-| **Overview** | the radio's state, the radios heard recently, the latest messages, the network in use (switch Meshtastic ⇄ MeshCore), the station radio's update | the radio's number, more radios |
-| **Nodes** | every radio the station knows: name, when heard, signal, hops, battery, distance and direction. Tap one for its **card** | its role, hardware, public key, channel use, uptime, battery history; *Ignore*, *Forget*, *Configure remotely* |
-| **Messages** | write to a channel or to one radio, every channel, *Reply* | search every text heard or sent over the kept history |
-| **Channels** | the channels, their key kind, adding, editing, deleting; the share link and its **QR code** | uplink/downlink to the internet, the key itself, importing a channel link |
-| **Settings** | name, position, the essential settings of each section | **every** setting of every section, with its technical name |
-| **Modules** *(Full)* | — | the Meshtastic modules: telemetry, store & forward, range test, neighbour info, canned messages, alerts, detection sensor, MQTT, serial, remote hardware, audio, ambient lighting, people counter, status message, traffic management, TAK |
-| **Statistics** | airtime against the **10 % European limit**, channel use, radios heard per hour, packets per hour, packets by kind, radios heard | noise floor, the radio's battery, its raw counters |
-| **Workshop** | every radio plugged into the station: recognised, then updated or installed; **My boards**, the boards whose software the station keeps | the station's own radio and the T-Echo shown in the list |
-| **Remote** *(Full)* | — | configure another Meshtastic radio over the air; log in to a MeshCore repeater or room server and send it commands |
-| **Technical log** *(Full)* | — | every packet heard or sent, live, decoded; export as JSON |
+The **home page** shows three numbers (messages today, radios around, the last message), then two groups, and in advanced mode a third:
 
-## Nodes: what you can ask a radio
+| Group | Page | What it does |
+|---|---|---|
+| **Use** | **Messages** | write to everyone on a channel or to one radio; read every channel. Tap a message: *Reply*, *Hide* its sender, *+ route* |
+| | **Around me** | every radio the station knows: name, when heard, signal, hops, battery, distance and direction. Tap one for its **card** |
+| | **Channels** | the channels and who can read them; add, edit, delete; the share link and its **QR code** |
+| **My radio** | **Name and position** | the station's name, its short name (Meshtastic), and its position so the others see how far away it is |
+| | **Range and network** | the network (Meshtastic or MeshCore, switched in two taps), the range (*Short*, *Long* — recommended —, *Very long*), the country, the power (*Economical* or *Maximum allowed*). Under MeshCore: the recommended European setting, or not |
+| | **Backups** | the radio's settings saved before every change; *Back up now*; *Put these settings back* |
+| **Advanced** *(advanced mode)* | **Every setting** | **every** setting of every section, with its technical name; the station radio's actions (restart, set the clock, announce, factory resets) |
+| | **Modules** | the Meshtastic modules: telemetry, store & forward, range test, neighbour info, canned messages, alerts, detection sensor, MQTT, serial, remote hardware, audio, ambient lighting, people counter, status message, traffic management, TAK |
+| | **Statistics** | airtime against the **10 % European limit**, channel use, radios heard per hour, packets per hour, packets by kind, radios heard, noise floor, raw counters |
+| | **Workshop** | every radio plugged into the station: recognised, then updated or installed; **My boards**, the boards whose software the station keeps |
+| | **Remote** | configure another Meshtastic radio over the air; log in to a MeshCore repeater or room server and send it commands |
+| | **Technical log** | every packet heard or sent, live, decoded; export as JSON |
+| | **State and network** | the radio in detail (connected since, battery, channel use, airtime, hardware), the network switch and the station radio's update — what [chapter 17](17-radio-page.md) calls the Radio page |
+
+In advanced mode the simple pages also show their details: the signal in dB on each message and radio, the hardware, the channels' keys and numbers, *Search* in the whole message history.
+
+When a newer version of the station radio's software is kept, the home page offers **Update** in both modes.
+
+## Around me: what you can ask a radio
 
 **Meshtastic.** *Traceroute* (the path out and back, with the signal at each hop), *Ask for position*, *Ask for metrics* (battery, channel use), *Ask for environment* or *its counters*, *Ask for its card*. Answers come back by radio within a minute or two and appear under the card; *No answer* says why (*the radio has nothing to give*: no GPS fix, for instance; *nothing received within 2 minutes*). *Favourite*, *Ignore* (its packets are dropped), *Forget* (removed from the station's list).
 
-**MeshCore.** *Discover path*, *Ask for metrics*, and for a repeater or room server *Ask for status* and *Trace*; *Favourite*, *Reset path*, *Share* (re-sends its advert), *Export card* (a `meshcore://…` text another radio can import), *Forget*. With *add contacts by hand* (Settings), radios that announce themselves wait under **Radios waiting** until you add or dismiss them. **Add a contact card** imports a `meshcore://…` card someone gave you.
+**MeshCore.** *Discover path*, *Ask for metrics*, and for a repeater or room server *Ask for status* and *Trace*; *Favourite*, *Reset path*, *Share* (re-sends its advert), *Export card* (a `meshcore://…` text another radio can import), *Forget*. With *add contacts by hand* (Every setting), radios that announce themselves wait under **Radios waiting** until you add or dismiss them. **Add a contact card** imports a `meshcore://…` card someone gave you.
 
-**After switching network the list starts empty** (the radio's node list is erased with its software). *Announce now* (Settings › The station radio) sends the station's card asking for an answer: the radios in range send theirs back at once.
+**After switching network the list starts empty** (the radio's node list is erased with its software). *Announce now* (Every setting › The station radio) sends the station's card asking for an answer: the radios in range send theirs back at once.
 
-## Settings: every setting, explained
+## Every setting, explained (advanced mode)
 
 On Meshtastic the setting forms are **generated from the radio software's own description of its settings**: there are 224 of them (107 in nine sections, 117 in sixteen modules), and when a future version adds one, it appears by itself. Each one has a plain name and a short explanation in English and French; one the station does not know yet still shows, with its technical name, in the Full version. MeshCore has fewer settings; they are all on one page: name and position, radio (frequency, bandwidth, SF, CR, power, companion relaying), contacts and adverts, telemetry, fine tuning, Bluetooth code, hardware variables.
 
@@ -71,11 +81,11 @@ Some settings are marked in red when you change them, and the write needs a seco
 
 > Tested for real on MeshCore (27 November 2026): the frequency changed from this page, then the station's Bluetooth cut off on purpose. After 3 minutes the station asked for the previous settings by itself; the radio tool put them back (name, 869.618 MHz, 79 contacts), the radio answered again and the safety net cleared itself — nobody touched anything. The repeaters nearby were heard again straight away.
 
-## Statistics
+## Statistics (advanced mode)
 
-Read every minute and kept **90 days** (Settings › Radio › *Mesh: history kept*: 30 days, 90 days, 1 year or forever). The airtime chart shows the **10 % line**: in Europe the 869.4–869.65 MHz band allows each transmitter 10 % of the time. On MeshCore the airtime is worked out from the radio's own counters. One measure per chart, one scale, a value under your finger; the tables below give the same figures.
+Read every minute and kept **90 days** (Settings › Radio › *Radio: history kept*: 30 days, 90 days, 1 year or forever). The airtime chart shows the **10 % line**: in Europe the 869.4–869.65 MHz band allows each transmitter 10 % of the time. On MeshCore the airtime is worked out from the radio's own counters. One measure per chart, one scale, a value under your finger; the tables below give the same figures.
 
-## Workshop: any board, without internet
+## Workshop: any board, without internet (advanced mode)
 
 Plug a Meshtastic or MeshCore radio into a USB port of the station. It is **recognised**: Meshtastic (name, version, hardware), MeshCore *companion* over USB, or else the chip family (ESP32, ESP32-S3…, nRF52, RP2040) for a board whose software the station cannot talk to (MeshCore over Bluetooth, a repeater, an empty board). A board already in **update mode** (its USB drive) shows too.
 
@@ -102,7 +112,7 @@ The station knows **the full list of boards** of both projects (the Meshtastic h
 
 **Settings › Radio › Software of every board** keeps them all instead (about 830 MB per version, two versions kept), for a station meant to install whatever radio a neighbour brings. Every file is checked against its published SHA-256 fingerprint; the last two versions are kept.
 
-## Remote (off by default)
+## Remote (advanced mode, off by default)
 
 Turn it on in **Settings › Radio › Remote administration**.
 
@@ -111,7 +121,7 @@ Turn it on in **Settings › Radio › Remote administration**.
 
 ## Route of a message (MeshCore, off by default)
 
-Turn it on in **Settings › Radio › Route of messages**. In **Messages**, every MeshCore message that came through relays gets a small **+ route** button next to its signal and hop count. It opens:
+Turn it on in **Settings › Radio › Route of messages**. In **Messages**, every MeshCore message that came through relays gets a small **+ route** button (in simple mode, tap the message to see it; in advanced mode it sits next to the signal and hop count). It opens:
 
 - the **relays in order**, from the sender to the station, with the distance between each one and the total;
 - a **map** of them, drawn by the station itself so it works offline: sea and land in colour, lakes, coasts, borders, regions, rivers and main roads from [Natural Earth](https://www.naturalearthdata.com) (public domain), every town over 5,000 people from [GeoNames](https://www.geonames.org) (CC BY 4.0), bigger and bolder as they grow, the relays joined in order, dotted where some are missing, and a scale;
@@ -129,7 +139,7 @@ In **Messages**, a web address in a message (`https://…`, `www.…` or `instag
 - **Grey out talk between others**: on a channel, MeshCore users answer each other in public by starting with `@[Nickname]`. Such a message meant for someone else is shown smaller and in grey; one starting with the station's own name stays normal.
 - **Hide senders**: a **Hide** button next to each name folds every message of that person into a single line (*12 messages from X hidden*), with **Show** to unfold them and **Unhide** to bring them back. The list is kept by the station, the same on every device; nothing is deleted.
 
-## Technical log (Full)
+## Technical log (advanced mode)
 
 Every packet the station's radio heard or sent in the last six hours, newest first, refreshed every three seconds: time, heard/sent, kind, from and to, signal, hops, relaying radio, and its decoded content (text, position, card, metrics, route, neighbours, advert). Filter by kind or radio, *Pause*, *Export the last 24 h (JSON)*. Below, the details of the radio tool's last operation.
 
@@ -173,10 +183,10 @@ The pages are in `/var/www/prometheus/parametres/mesh/`: `champs.js` holds the p
 - remote administration of a T-Echo: its information, name and screen section read over the air, a setting written over the air (acknowledged, then checked on the T-Echo by cable), its clock set;
 - MeshCore: every setting read (40 channels on this firmware, all of them now saved), a `#channel` created and a setting changed, statistics every minute, an advert, a contact card exported; the switch Meshtastic → MeshCore → Meshtastic without anyone, both identities kept;
 - the Workshop: every plugged radio recognised, the catalogue built (129 Meshtastic and 105 MeshCore boards), and a T-Echo **updated through the general path** (update mode by command, its drive found, the firmware copied, the T-Echo back with **its identity unchanged**); the files and offsets prepared for ESP32 boards (full image, OTA part at 0x260000, file system at 0x300000, as in Meshtastic's own installer);
-- statistics and the technical log filling up; every page in English and French, light and full, at phone width;
+- statistics and the technical log filling up; every page in English and French, simple and advanced, at phone width;
 - the route of messages (27 November 2026): the public list downloaded (38,573 relays kept), and a message that had crossed 14 relays found **relay by relay, 14 out of 14, 480 km** to the station; with 1-byte identifiers, a coherent chain without zigzags, marked *likely*; a message received live kept its path; the map background built in a few minutes on the Raspberry Pi; 34 routes opened at once, every map drawn, 532 town names, none cut at the edge.
 
-**Not yet tried on the real station** (29 November 2026, the station was off): links in messages, the colour per sender, greying out talk between others and hiding a sender. They passed every automatic check in a browser (links, traps such as e-mail addresses or HTML in a message, hide / show / unhide, the station refusing a wrong list).
+**Not yet tried on the real station** (29 November 2026, the station was off): links in messages, the colour per sender, greying out talk between others and hiding a sender; the simple / advanced pages (home, *Name and position*, *Range and network*, *Backups*). They passed every automatic check in a browser (links, traps such as e-mail addresses or HTML in a message, hide / show / unhide, the station refusing a wrong list; every new page in both modes and both themes, the orders each one sends to the radio, the network switch).
 
 **Not tested for lack of hardware:** installing an ESP32 board other than the station's (the T-Beam is deliberately refused by the Workshop), an RP2040 board, a MeshCore repeater or room server set up through its serial console, logging in to a MeshCore repeater and the *Radios waiting* list (no other MeshCore radio in range with the antenna indoors). **Not tested on purpose:** keeping the software of every board (about 830 MB per version), MQTT. *My boards* and `cartes.txt` were tested (a list saved and the download run; the file read with comments, blank lines and a wrong name), without adding boards to the test station.
 
@@ -186,11 +196,11 @@ A T-Echo plugged into the station by USB **with no program connected** does not 
 
 | Problem | Check |
 |---|---|
-| *The radio must be turned on and connected* | Settings › Radio › *Turned on*, and the radio connected (Overview) |
+| *The radio must be turned on and connected* | Settings › Radio › *Turned on*, and the radio connected (the line under the title says *On*) |
 | A setting was written but nothing changed | the radio restarts after a write: wait 30 seconds, the page reloads by itself |
-| The radio did not come back after a setting | wait 3 minutes: the station puts back the previous settings by itself (the Overview says so while it watches). Otherwise, *Settings backups › Put these settings back* |
+| The radio did not come back after a setting | wait 3 minutes: the station puts back the previous settings by itself (the line under the title says so while it watches). Otherwise, *Backups › Put these settings back* |
 | *No answer* to a request or a remote setting | is the radio on and in range? A T-Echo on USB with no program connected does not answer. Remote Meshtastic: is the station's key in its admin keys? Read the section again (less than 5 minutes before writing) |
-| The node list is empty after switching network | normal: *Settings › Announce now*, the radios in range answer |
+| *Around me* is empty after switching network | normal: *Every setting › Announce now*, the radios in range answer |
 | A plugged board is not recognised | *Recognise the plugged-in radios*; a charge-only cable shows nothing; try another USB port |
 | *Software … absent from the station* in the Workshop | tick the board under *My boards*, then *Save and download* with internet |
 | The Workshop waits for *hold BOOT* or *press reset twice* | do it: the line above the window says which; the station retries for 3 to 5 minutes |

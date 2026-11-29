@@ -165,7 +165,7 @@ function afficher() {
   var st = el('a', 'ligne-m'); st.href = './'; st.style.display = 'block';
   var moi = (station.details || {}).moi || {}, h = el('div', 'haut');
   h.appendChild(el('span', 'nom', T('Radio de la station', 'Station radio') + (moi.nom ? ' · ' + moi.nom : ''))); h.appendChild(el('span', 'quand', '→'));
-  st.appendChild(h); st.appendChild(el('div', 'infos', [moi.materiel, RESEAUX[reseauActuel()] + ' ' + (moi.version || ''), T('mise à jour et réseau : Vue d’ensemble', 'update and network: Overview')].filter(Boolean).join(' · ')));
+  st.appendChild(h); st.appendChild(el('div', 'infos', [moi.materiel, RESEAUX[reseauActuel()] + ' ' + (moi.version || ''), T('mise à jour et réseau : État et réseau', 'update and network: State and network')].filter(Boolean).join(' · ')));
   z.appendChild(st);
   var connues = {}; ((at.atelier || {}).radios || []).forEach(function (r) { connues[r.port] = r; });
   var tEcho = {}; ((station.outil || {}).radios || []).forEach(function (r) { tEcho[r.port] = r; });

@@ -1,5 +1,5 @@
 // Prometheus Station - section Mesh : ce que toutes ses pages partagent (plan Mesh, 19/10/2026).
-// Navigation, version legere / complete, ordres a la radio (prometheus-admin -> prometheus-radio), outil radio
+// En-tete, mode simple / avance, ordres a la radio (prometheus-admin -> prometheus-radio), outil radio
 // (operations longues, detail qui defile), petits graphiques. Necessite /langue.js puis /commun.js.
 // $, el, LOC, ecart, maintenant, virgule, ilya, heure, heureSec, dateCourte, duree, octets, lire, envoyer, deuxTemps,
 // texteRadio, suivreJournal : dans /commun.js (charge avant ce fichier), communs a tout le site.
@@ -19,52 +19,106 @@ function sauts(n) {
   if (n === null || n === undefined) return '';
   return n === 0 ? T('en direct', 'direct') : n + T(' relais', n > 1 ? ' hops' : ' hop');
 }
+// Le signal d'une radio entendue en direct : en mots en mode simple (fort, bon, faible), en dB en mode avance.
+// SNR (rapport signal/bruit) : au-dessus de 5 dB tres clair, de -5 a 5 correct, en dessous a la limite (LoRa descend a -20).
+function signal(snr) {
+  if (typeof snr !== 'number') return '';
+  if (MODE === 'complet') return 'SNR ' + virgule(snr) + ' dB';
+  return snr > 5 ? T('signal fort', 'strong signal') : snr > -5 ? T('signal correct', 'fair signal') : T('signal faible', 'weak signal');
+}
 function ligneEtat(nom, valeur, classe) {
   var d = el('div'); d.appendChild(el('dt', '', nom)); d.appendChild(el('dd', classe || '', valeur)); return d;
 }
 var RESEAUX = { meshtastic: 'Meshtastic', meshcore: 'MeshCore' };
 
-// ----- Version legere / complete : la complete montre tout, meme ce qui sert rarement (memorisee par appareil)
+// ----- Mode simple / avance (29/11/2026). Simple par defaut : l'essentiel, sans jargon. L'avance (tous les reglages,
+// modules, statistiques, atelier, a distance, journal technique, details techniques) s'allume seulement dans
+// Parametres > Radio > Mode avance (reglage de la station mesh.avance) : jamais depuis les pages elles-memes.
+// MODE garde ses anciens noms ('leger' | 'complet') : les pages et la classe body.complet n'ont pas change.
+// La derniere valeur connue est gardee par l'appareil, pour que la page s'affiche tout de suite dans le bon mode.
 var MODE = 'leger';
-try { MODE = localStorage.getItem('mesh-mode') === 'complet' ? 'complet' : 'leger'; } catch (e) {}
-function choisirMode(m) {
+try { MODE = localStorage.getItem('mesh-avance') === '1' ? 'complet' : 'leger'; } catch (e) {}
+function appliquerMode(m) {
+  var change = m !== MODE;
   MODE = m;
-  try { localStorage.setItem('mesh-mode', m); } catch (e) {}
+  try { localStorage.setItem('mesh-avance', m === 'complet' ? '1' : '0'); } catch (e) {}
   document.body.classList.toggle('complet', m === 'complet');
-  document.querySelectorAll('.mode button').forEach(function (b) { b.classList.toggle('choisi', b.dataset.mode === m); });
-  document.dispatchEvent(new Event('mode'));
+  if (change) document.dispatchEvent(new Event('mode'));
 }
 
-var PAGES = [['index', 'Vue d’ensemble', 'Overview'], ['noeuds', 'Nœuds', 'Nodes'], ['messages', 'Messages', 'Messages'],
-             ['canaux', 'Canaux', 'Channels'], ['config', 'Configuration', 'Settings'], ['modules', 'Modules', 'Modules', true],
-             ['stats', 'Statistiques', 'Statistics'], ['atelier', 'Atelier', 'Workshop'],
-             ['distance', 'À distance', 'Remote', true], ['technique', 'Journal technique', 'Technical log', true]];
-
-// En haut de chaque page : retour, titre, navigation, reseau en service, bascule legere / complete
+// En haut de chaque page : retour (a la page Radio, ou aux Parametres depuis la page Radio), titre, etat en une ligne
 function entete(page, titreFr, titreEn) {
   var z = $('entete');
-  var retour = el('a', 'retour', T('← Paramètres', '← Settings')); retour.href = '/parametres/#radio'; z.appendChild(retour);
+  var accueil = page === 'index';
+  var retour = el('a', 'retour', accueil ? T('‹ Paramètres', '‹ Settings') : T('‹ Radio', '‹ Radio'));
+  retour.href = accueil ? '/parametres/#radio' : './';
+  z.appendChild(retour);
   z.appendChild(el('h1', '', T(titreFr, titreEn)));
-  var nav = el('nav', 'navmesh');
-  PAGES.forEach(function (p) {
-    var a = el('a', (p[0] === page ? 'ici' : '') + (p[3] ? ' complet-seul' : ''), T(p[1], p[2]));
-    a.href = p[0] === 'index' ? './' : p[0] + '.html';
-    nav.appendChild(a);
-  });
-  z.appendChild(nav);
-  var barre = el('div', 'barre-mode');
-  barre.appendChild(el('p', 'reseau', '…')).id = 'reseau';
-  var m = el('div', 'mode');
-  [['leger', T('Léger', 'Light')], ['complet', T('Complet', 'Full')]].forEach(function (x) {
-    var b = el('button', '', x[1]); b.type = 'button'; b.dataset.mode = x[0];
-    b.title = x[0] === 'leger' ? T('L’essentiel seulement', 'Only the essentials') : T('Tous les détails, même ceux qui servent rarement', 'Every detail, even the rarely used ones');
-    b.onclick = function () { choisirMode(x[0]); };
-    m.appendChild(b);
-  });
-  barre.appendChild(m);
-  z.appendChild(barre);
-  choisirMode(MODE);
-  document.title = T(titreFr, titreEn) + ' · Mesh';
+  var r = el('p', 'reseau', '…'); r.id = 'reseau'; z.appendChild(r);
+  appliquerMode(MODE);
+  document.title = T(titreFr, titreEn) + ' · Radio';
+}
+
+// ----- Briques de la presentation (29/11/2026, meme langage que les Parametres) : des groupes de lignes avec une
+// icone, un titre, une phrase, une valeur ou un nombre, et le chevron « › » quand la ligne mene ailleurs.
+var ICONES = {
+  messages: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  autour: '<circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19.1 4.9a10 10 0 0 1 0 14.2M4.9 19.1a10 10 0 0 1 0-14.2"/>',
+  canaux: '<path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/>',
+  nom: '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  portee: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+  sauvegardes: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/>',
+  reglages: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+  modules: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  stats: '<path d="M3 3v18h18M7 15l4-4 3 3 5-6"/>',
+  atelier: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',
+  distance: '<path d="M5 12.6a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 20h.01"/>',
+  technique: '<path d="M4 6h16M4 12h16M4 18h10"/>',
+  etat: '<path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/>'
+};
+function icone(nom) {
+  var s = el('span', 'icone');
+  s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONES[nom] || '') + '</svg>';
+  return s;
+}
+// Une ligne qui mene a une page : o = {href, icone, titre, sous, badge (nombre), doux (badge gris), valeur, id}
+function ligneNav(o) {
+  var a = el('a', 'ligne'); a.href = o.href;
+  if (o.id) a.id = o.id;
+  if (o.icone) a.appendChild(icone(o.icone));
+  var n = el('span', 'nom', o.titre);
+  var sous = el('small', '', o.sous || ''); sous.hidden = !o.sous; n.appendChild(sous);
+  a.appendChild(n);
+  var v = el('span', 'valeur', o.valeur || ''); v.hidden = !o.valeur; a.appendChild(v);
+  var b = el('span', 'badge' + (o.doux ? ' doux' : ''), o.badge === undefined ? '' : String(o.badge)); b.hidden = !o.badge; a.appendChild(b);
+  a.appendChild(el('span', 'chevron', '›'));
+  return a;
+}
+// Met a jour une ligne deja dessinee (rafraichissement toutes les 15 s, sans tout redessiner)
+function majLigne(id, o) {
+  var a = $(id); if (!a) return;
+  if (o.sous !== undefined) { a.querySelector('.nom small').textContent = o.sous; a.querySelector('.nom small').hidden = !o.sous; }
+  if (o.valeur !== undefined) { a.querySelector('.valeur').textContent = o.valeur; a.querySelector('.valeur').hidden = !o.valeur; }
+  if (o.badge !== undefined) { a.querySelector('.badge').textContent = String(o.badge); a.querySelector('.badge').hidden = !o.badge; }
+}
+
+// ----- La portee et le reseau de la radio de la station, en mots (accueil Radio, page Portee et reseau)
+var PORTEES_MESHTASTIC = { courte: ['ShortTurbo', 'ShortFast', 'ShortSlow'], moyenne: ['MediumFast', 'MediumSlow'],
+                           longue: ['LongFast', 'LongModerate', 'LongTurbo'], tres: ['LongSlow', 'VeryLongSlow'] };
+var NOMS_PORTEE = { courte: ['Courte portée', 'Short range'], moyenne: ['Portée moyenne', 'Medium range'], longue: ['Longue portée', 'Long range'], tres: ['Très longue portée', 'Very long range'] };
+function porteeMeshtastic(preset) {
+  for (var k in PORTEES_MESHTASTIC) if (PORTEES_MESHTASTIC[k].indexOf(preset) >= 0) return k;
+  return '';
+}
+// Le reglage europeen recommande de MeshCore (celui du reseau francais) : 869,618 MHz, 62,5 kHz, SF8, CR8
+var MESHCORE_EUROPE = { freq: 869.618, bw: 62.5, sf: 8, cr: 8 };
+function meshcoreEurope(moi) { return /^869\.618/.test(String(moi.region || '')) && moi.preset === '62.5 kHz · SF8 · CR8'; }
+function porteeEnMots() {
+  var moi = ((station || {}).details || {}).moi || {};
+  if (!moi.preset && !moi.region) return '';
+  if (reseauActuel() === 'meshcore') return meshcoreEurope(moi) ? T('Réglage européen recommandé', 'Recommended European setting') : T('Réglage personnalisé', 'Custom setting');
+  var p = porteeMeshtastic(moi.preset), r = String(moi.region || '');
+  return [p ? T(NOMS_PORTEE[p][0], NOMS_PORTEE[p][1]) : moi.preset, /^EU/.test(r) ? T('Europe', 'Europe') : r].filter(Boolean).join(' · ');
 }
 
 // L'aide « ? » : deplie une explication de deux phrases
@@ -115,12 +169,19 @@ function chargerStation() {
   return api('/radio').then(function (d) {
     station = d; ecart = d.maintenant - Date.now() / 1000;
     var moi = (d.details || {}).moi || {}, r = (d.reseau || {}).reseau || 'meshtastic', er = texteRadio(d.etat);
-    var txt = er.genre === 'eteinte' ? T('La radio est désactivée dans les Paramètres.', 'The radio is turned off in Settings.')
-      : er.genre === 'bien' ? [RESEAUX[r], moi.preset, moi.region].filter(Boolean).join(' · ') : RESEAUX[r] + ' · ' + er.detail;
-    if ($('reseau')) { $('reseau').textContent = txt; $('reseau').className = 'reseau' + (er.genre === 'alerte' ? ' alerte' : ''); }
-    document.body.classList.toggle('sous-meshcore', r === 'meshcore');
+    appliquerMode((d.mesh || {}).avance === true ? 'complet' : 'leger');
+    var txt = er.genre === 'eteinte' ? T('Désactivée dans les Paramètres', 'Turned off in Settings')
+      : er.genre === 'bien' ? er.court + T(' · réseau ', ' · network ') + RESEAUX[r] + (MODE === 'complet' ? [moi.materiel, moi.version, moi.preset, moi.region].filter(Boolean).map(function (x) { return ' · ' + x; }).join('') : '')
+      : er.court + ' · ' + er.detail;
     var gf = texteGardeFou(d.garde_fou);
-    if (gf && $('reseau')) { $('reseau').textContent += gf.court; if (gf.genre === 'abandon') $('reseau').className = 'reseau avertir'; }
+    if (gf) txt += gf.court;
+    if ($('reseau')) {
+      var z = $('reseau'); z.innerHTML = '';
+      z.appendChild(el('i', 'point ' + (gf && gf.genre === 'abandon' ? 'alerte' : er.genre)));
+      z.appendChild(document.createTextNode(txt));
+      z.className = 'reseau' + (gf && gf.genre === 'abandon' ? ' avertir' : er.genre === 'alerte' ? ' alerte' : '');
+    }
+    document.body.classList.toggle('sous-meshcore', r === 'meshcore');
     return d;
   });
 }
@@ -157,6 +218,73 @@ function apresEcriture(r) {
   if (r && r.redemarre) t += T(' La radio redémarre : environ 30 secondes sans radio.', ' The radio restarts: about 30 seconds without radio.');
   if (r && r.risques && r.risques.length) t += T(' Réglage risqué : si la radio ne revient pas d’ici 3 minutes, la station remet seule ses réglages d’avant.', ' Risky setting: if the radio does not come back within 3 minutes, the station puts its previous settings back by itself.');
   return t;
+}
+
+// ----- Reglages courants de la radio de la station (pages Nom et position, Sauvegardes, Tous les reglages)
+// Un reglage de la radio (formulaires du haut de la page) : le resultat s'ecrit sous le formulaire
+function envoyerRadio(action, p, idRes, form) {
+  var b = form && form.querySelector('.bouton'); if (b) b.disabled = true;
+  dire(idRes, true, T('Envoi à la radio…', 'Sending to the radio…'));
+  return ordre(action, p).then(function (r) { dire(idRes, true, apresEcriture(r)); return r; })
+    .catch(function (e) { dire(idRes, false, e.message); }).then(function (r) { if (b) b.disabled = false; return r; });
+}
+
+// Actions sur la radio de la station
+function actionsRadio(z) {
+  titreAvecAide(z, 'La radio de la station', 'The station radio', 'Redémarrer, mettre à l’heure, s’annoncer. Les remises à zéro (mode avancé) sont précédées d’une sauvegarde qu’on peut remettre ensuite.', 'Restart, set the clock, announce itself. Factory resets (advanced mode) are preceded by a backup that can be put back afterwards.');
+  var d = el('div'); z.appendChild(d);
+  var res = el('p', 'note'); res.id = 'act-res';
+  var meshcore = reseauActuel() === 'meshcore';
+  var liste = [['redemarrer', T('Redémarrer', 'Restart'), true], ['heure', T('Mettre à l’heure de la station', 'Set the station\'s time'), false],
+               ['annonce', T('S’annoncer maintenant', 'Announce now'), false], ['sauvegarder', T('Sauvegarder les réglages', 'Back up the settings'), false]];
+  if (!meshcore) liste = liste.concat([['oublier-tout', T('Oublier toutes les radios', 'Forget all radios'), true, true], ['eteindre', T('Éteindre la radio', 'Turn the radio off'), true, true],
+                                       ['usine', T('Remise à zéro (garde l’identité)', 'Factory reset (keeps identity)'), true, true], ['usine-complete', T('Remise à zéro complète (nouvelle identité)', 'Full factory reset (new identity)'), true, true]]);
+  else liste = liste.concat([['cle', T('Afficher la clé privée', 'Show the private key'), false, true], ['usine', T('Remise à zéro', 'Factory reset'), true, true]]);
+  liste.forEach(function (a) {
+    var b = el('button', 'bouton secondaire petit' + (a[3] ? ' complet-seul' : ''), a[1]); b.type = 'button';
+    var faire = function () {
+      var action = meshcore && a[0] === 'annonce' ? ['demande', { quoi: 'annonce' }] : ['action', { quoi: a[0] }];
+      dire(res, true, T('Envoi…', 'Sending…'));
+      ordre(action[0], action[1]).then(function (r) {
+        if (r.cle) { dire(res, true, T('Clé privée (à garder secrète) : ', 'Private key (keep it secret): ') + r.cle); return; }
+        dire(res, true, apresEcriture(r));
+      }).catch(function (e) { dire(res, false, e.message); });
+    };
+    if (a[2]) deuxTemps(b, { texte: T('Toucher encore : ', 'Tap again: ') + a[1].toLowerCase(), action: faire }); else b.onclick = faire;
+    d.appendChild(b);
+  });
+  d.appendChild(res);
+}
+
+// La raison d'une sauvegarde, lisible : « Avant : nom de la radio », « À la demande » ; les noms techniques des
+// reglages (config.lora.region) seulement en mode avance
+function raisonSauvegarde(s) {
+  var r = s.raison || s.fichier;
+  if (MODE !== 'complet' && /config\.|module\./.test(r)) r = 'avant : ' + T('un réglage de la radio', 'a radio setting');
+  r = r.replace(/^avant : /, T('Avant : ', 'Before: ')).replace(/^à la demande$/, T('À la demande', 'On request'));
+  return r;
+}
+// Sauvegardes prises avant chaque changement (pages Sauvegardes et Tous les reglages ; tout : les 30, pas seulement 5) ; les remettre passe par l'outil radio (la radio est arretee un moment)
+function sauvegardes(z, recharger, tout) {
+  if (!tout) titreAvecAide(z, 'Sauvegardes des réglages', 'Settings backups', 'Les réglages gardés avant chaque changement fait ici (30 au plus par réseau). En remettre une redonne à la radio tous ses réglages d’alors, identité comprise.', 'The settings kept before every change made here (30 at most per network). Putting one back gives the radio all its settings of that time, identity included.');
+  var d = el('div', 'lignes'); z.appendChild(d);
+  blocOutil(z);
+  finOutil = function () { setTimeout(recharger, 5000); };
+  api('/mesh/sauvegardes').then(function (r) {
+    var l = r.sauvegardes.filter(function (s) { return s.reseau === reseauActuel(); });
+    if (!l.length) { d.appendChild(el('p', 'rien', T('Aucune sauvegarde pour l’instant.', 'No backup yet.'))); return; }
+    l.forEach(function (s, i) {
+      var li = el('div', 'ligne-m' + (i > 4 && !tout ? ' complet-seul' : '')), h = el('div', 'haut');
+      h.appendChild(el('span', 'nom', raisonSauvegarde(s))); h.appendChild(el('span', 'quand', dateCourte(s.heure)));
+      li.appendChild(h);
+      var b = el('button', 'lien', T('Remettre ces réglages', 'Put these settings back')); b.type = 'button'; b.dataset.outil = '1';
+      deuxTemps(b, { texte: T('Toucher encore : la radio sera coupée 1 à 3 minutes', 'Tap again: the radio will be off for 1 to 3 minutes'), action: function () {
+        lancerOutil('restaurer', JSON.stringify({ fichier: s.fichier }));
+      } });
+      var liens = el('div', 'liens'); liens.appendChild(b); liens.appendChild(el('span', 'heure complet-seul', s.fichier)); li.appendChild(liens);
+      d.appendChild(li);
+    });
+  });
 }
 
 // ----- Resultats arrives par radio (traceroute, telemetrie, reglages lus a distance...)

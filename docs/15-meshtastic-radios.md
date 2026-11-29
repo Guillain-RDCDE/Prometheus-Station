@@ -1,5 +1,7 @@
 # 15. Meshtastic radios
 
+> **Never used a radio?** Read [Radio for beginners](radio-for-beginners.md) first: five minutes, no jargon.
+
 *Phase 2.* This chapter gets the radios working: the **T-Beam** that plugs into the station, and the **T-Echo** handhelds that people carry. The [next chapter](16-radio-message-board.md) links them to the station's message board.
 
 Script: [`installation/10-radio.sh`](../installation/10-radio.sh)

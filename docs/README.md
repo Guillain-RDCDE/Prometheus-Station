@@ -26,10 +26,11 @@ Start here: **[0. Before you start](00-before-you-start.md)**
 
 | | Step | Script |
 |---|---|---|
+| ★ | **[Radio for beginners](radio-for-beginners.md)** — never used a radio? Start here: what it does, the two networks, channels, your first message, the words you will meet | — |
 | 15 | [Meshtastic radios](15-meshtastic-radios.md) — the T-Beam, the T-Echo, their buttons, settings and updates | `10-radio.sh` |
 | 16 | [Radio and message board](16-radio-message-board.md) — the board on the air, both ways | — |
 | 17 | [The Radio page](17-radio-page.md) — every channel, direct messages, settings, switching between Meshtastic and MeshCore, updating the radios | — |
-| 18 | [The Mesh section](18-mesh-section.md) — every node, channel and setting, statistics, a workshop for any board, remote administration, in a light and a full version | — |
+| 18 | [The Mesh section](18-mesh-section.md) — every node, channel and setting, statistics, a workshop for any board, remote administration, in a light and a full version; links, a colour per sender, hiding a sender | — |
 
 **Towards the case**
 

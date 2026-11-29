@@ -206,8 +206,12 @@
      "duree": 72
     },
     "mesh": {
+     "attenuer": false,
+     "couleurs": false,
      "distance": false,
      "historique_jours": 90,
+     "masquer": false,
+     "masques": [],
      "toutes_cartes": false,
      "trajet": false
     },
@@ -489,8 +493,12 @@
     "journal": [],
     "maintenant": "<variable>",
     "mesh": {
+     "attenuer": false,
+     "couleurs": false,
      "distance": false,
      "historique_jours": 90,
+     "masquer": false,
+     "masques": [],
      "toutes_cartes": false,
      "trajet": false
     },
@@ -659,8 +667,12 @@
      "duree": 72
     },
     "mesh": {
+     "attenuer": false,
+     "couleurs": false,
      "distance": false,
      "historique_jours": 90,
+     "masquer": false,
+     "masques": [],
      "toutes_cartes": false,
      "trajet": false
     },
@@ -891,6 +903,58 @@
    "scenario": "juste /reglages {\"section\": \"ecran\", \"valeurs\": {\"veille\": 15}}"
   },
   {
+   "code": 200,
+   "reponse": {
+    "attenuer": false,
+    "couleurs": false,
+    "distance": false,
+    "historique_jours": 90,
+    "masquer": true,
+    "masques": [
+     "nom:Bavard",
+     "!a1b2c3d4"
+    ],
+    "toutes_cartes": false,
+    "trajet": false
+   },
+   "scenario": "juste /reglages {\"section\": \"mesh\", \"valeurs\": {\"masquer\": true, \"masques\": [\"nom:Bavard\", \"!a1b2c3d4\", \"nom:Bavard\"]}}"
+  },
+  {
+   "code": 400,
+   "reponse": {
+    "erreur": "Réglage invalide."
+   },
+   "scenario": "absurde /reglages masques \"nom:Bavard\""
+  },
+  {
+   "code": 400,
+   "reponse": {
+    "erreur": "Réglage invalide."
+   },
+   "scenario": "absurde /reglages masques [\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  {
+   "code": 400,
+   "reponse": {
+    "erreur": "Réglage invalide."
+   },
+   "scenario": "absurde /reglages masques [\"\"]"
+  },
+  {
+   "code": 400,
+   "reponse": {
+    "erreur": "Réglage invalide."
+   },
+   "scenario": "absurde /reglages masques [3]"
+  },
+  {
+   "code": 400,
+   "reponse": {
+    "erreur": "Réglage invalide."
+   },
+   "scenario": "absurde /reglages masques [\"a\", \"a\", \"a\", \"a\", \"a\", \"a\", \"a\", \"a\","
+  },
+  {
    "code": 400,
    "reponse": {
     "erreur": "Message vide."
@@ -1102,8 +1166,15 @@
      "duree": 24
     },
     "mesh": {
+     "attenuer": false,
+     "couleurs": false,
      "distance": false,
      "historique_jours": 90,
+     "masquer": true,
+     "masques": [
+      "nom:Bavard",
+      "!a1b2c3d4"
+     ],
      "toutes_cartes": false,
      "trajet": false
     },

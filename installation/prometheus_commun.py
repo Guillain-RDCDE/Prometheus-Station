@@ -52,8 +52,11 @@ DEFAUT = {
     'radio': {'active': False, 'qui': 'tous', 'delai': 60, 'ecran_minutes': 0},   # ecran : 0 = pas sur l'ecran e-ink
     # Section Mesh : duree de l'historique (jours, 0 = toujours), administration a distance des autres radios,
     # logiciels de toutes les cartes gardes sur la station (sinon : seulement les cartes deja vues ou cochees),
-    # trajet des messages MeshCore (bouton « + trajet » dans Messages ; liste publique des relais par internet)
-    'mesh': {'historique_jours': 90, 'distance': False, 'toutes_cartes': False, 'trajet': False},
+    # trajet des messages MeshCore (bouton « + trajet » dans Messages ; liste publique des relais par internet),
+    # dans Messages : une couleur par expediteur, en gris les messages adresses a quelqu'un d'autre (« @[Pseudo] »),
+    # bouton « Masquer » et la liste des expediteurs masques (cles : identifiant, ou « nom:Pseudo »)
+    'mesh': {'historique_jours': 90, 'distance': False, 'toutes_cartes': False, 'trajet': False, 'couleurs': False,
+             'attenuer': False, 'masquer': False, 'masques': []},
     # Ecran et clavier branches sur la station (etape 11, la « mallette ») : veille en minutes, 0 = jamais
     'ecran': {'active': False, 'veille': 5},
     # Petit ecran e-ink pose sur le Pi (etape 6) : a desactiver s'il n'est pas branche

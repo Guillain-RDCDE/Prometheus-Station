@@ -113,6 +113,40 @@ function armerOuConfirmer(b, o) {
   return false;
 }
 
+// ===================================================================== Liens dans un texte (28/11/2026)
+// Un message radio ou de visiteur peut contenir une adresse (https://…, www.…, instagram.com/…) : elle devient un
+// lien cliquable, ouvert dans un nouvel onglet. Tout le reste reste du TEXTE (jamais de HTML venu d'un message), et
+// seules les adresses http et https sont cliquables (pas de javascript:, data:, etc.).
+var LIEN_DANS_TEXTE = /(?:\bhttps?:\/\/|\bwww\.)[^\s<>"]+|\b(?:[a-z0-9-]+\.)+[a-z]{2,}\/[^\s<>"]*/gi;
+function lienPropre(brut) {
+  // La ponctuation de fin appartient a la phrase (« voir www.site.fr. »), sauf une parenthese ouverte dans le lien
+  var u = brut;
+  for (;;) {
+    if (/[.,;:!?»"'’…]$/.test(u)) u = u.slice(0, -1);
+    else if (/\)$/.test(u) && u.split('(').length < u.split(')').length) u = u.slice(0, -1);
+    else return u;
+  }
+}
+function texteAvecLiens(parent, texte) {
+  texte = texte === undefined || texte === null ? '' : String(texte);
+  var debut = 0, m;
+  LIEN_DANS_TEXTE.lastIndex = 0;
+  while ((m = LIEN_DANS_TEXTE.exec(texte))) {
+    var u = lienPropre(m[0]);
+    if (m.index > 0 && /[@\w.-]/.test(texte.charAt(m.index - 1))) continue;   // bout d'une adresse e-mail ou d'un mot
+    if (!/[a-z]{2,}/i.test(u.replace(/^(https?:\/\/)?(www\.)?/i, '').split(/[\/?#]/)[0].split('.').pop() || '')) continue;
+    if (m.index > debut) parent.appendChild(document.createTextNode(texte.slice(debut, m.index)));
+    var a = el('a', 'lien-texte', u);
+    a.href = /^https?:\/\//i.test(u) ? u : 'https://' + u;
+    a.target = '_blank'; a.rel = 'noopener noreferrer nofollow';
+    parent.appendChild(a);
+    debut = m.index + u.length;
+    LIEN_DANS_TEXTE.lastIndex = debut;
+  }
+  if (debut < texte.length) parent.appendChild(document.createTextNode(texte.slice(debut)));
+  return parent;
+}
+
 // ===================================================================== Durees, heures, tailles
 // Ici plutot que dans langue.js : langue.js ne fait que choisir la langue et traduire ; ces formats en dependent
 // (T, LOC) mais servent aux donnees de la station. Le francais ou l'anglais britannique (jour/mois, 24 h).

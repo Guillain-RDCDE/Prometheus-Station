@@ -27,7 +27,8 @@ const maintenant = () => Date.now() / 1000;
 let sc = {};   // scenario de la page en cours (remis a zero avant chaque page)
 function scenarioDeBase() {
   return { theme: 'neutre', radioActive: true, radioEtat: 'ok', reseau: 'meshtastic', sessionExpiree: false, effacerRefuse: false,
-    systemeMuet: false, journalMaj: null, lecturesMaj: 0, commandes: [], delaiEcriture: 0, ordres: [], systemeAJour: 0 };
+    systemeMuet: false, journalMaj: null, lecturesMaj: 0, commandes: [], delaiEcriture: 0, ordres: [], systemeAJour: 0,
+    mesh: { historique_jours: 90, distance: true, toutes_cartes: false, trajet: true, couleurs: true, attenuer: true, masquer: true, masques: ['nom:Bavard'] } };
 }
 function radioPublique() {
   return { active: sc.radioActive, peut: true, qui: 'tous', delai: 60, etat: sc.radioActive ? sc.radioEtat : 'eteinte', nom: 'Prometheus 7a3c',
@@ -41,14 +42,14 @@ function reglages() {
     entraide: { active: true, categories: ['eau', 'nourriture', 'sante', 'abri', 'energie', 'transport', 'outils', 'competences', 'autre'], duree: 72 },
     radio: { active: sc.radioActive, qui: 'tous', delai: 60, ecran_minutes: 2 }, ecran: { active: false, veille: 5 }, eink: { active: false },
     balise: { active: false, texte: '{nom} · wifi {wifi}', heures: 3, canal: 0, urgence_seulement: true },
-    mesh: { historique_jours: 90, distance: true, toutes_cartes: false, trajet: true },
+    mesh: sc.mesh,
     recherches: { epingles: [{ titre: 'Potabilisation', lien: '/encyclopedies/content/wikipedia_fr_all_maxi/Potabilisation' }] }
   };
 }
 function radioAdmin() {
   const t = n();
   return {
-    maintenant: t, etat: radioPublique(), reseau: { reseau: sc.reseau }, garde_fou: sc.gardeFou || null, mesh: { distance: true, trajet: true },
+    maintenant: t, etat: radioPublique(), reseau: { reseau: sc.reseau }, garde_fou: sc.gardeFou || null, mesh: sc.mesh,
     details: {
       heure: t - 20, depuis: t - 7170,
       moi: { id: '!a1b2c3d4', nom: 'Prometheus', preset: 'LONG_FAST', region: 'EU_868', lat: 46.5, lon: -1.78, batterie: 101, occupation: 3.2,
@@ -61,7 +62,12 @@ function radioAdmin() {
     },
     journal: [{ sens: 'recu', nom: 'Jeanne', texte: 'Bonjour la station', heure: t - 500, canal: 0, snr: 4.5 }, { sens: 'emis', texte: 'Bien reçu', heure: t - 400, canal: 0 },
               { sens: 'recu', nom: 'Loin', texte: 'Bonjour de loin', heure: t - 300, canal: 0, snr: -3, sauts: 3, chemin: 'ec46d45c2667' },
-              { sens: 'recu', nom: 'Loin', texte: 'Encore moi, meme chemin', heure: t - 200, canal: 0, snr: -4, sauts: 3, chemin: 'ec46d45c2667' }],
+              { sens: 'recu', nom: 'Loin', texte: 'Encore moi, meme chemin', heure: t - 200, canal: 0, snr: -4, sauts: 3, chemin: 'ec46d45c2667' },
+              { sens: 'recu', nom: 'Jeanne', texte: 'Mon compte : instagram.com/jeanne_44 <b>pas gras</b>', heure: t - 100, canal: 0, snr: 2 },
+              { sens: 'recu', nom: 'Bavard', texte: 'Un', heure: t - 90, canal: 0 }, { sens: 'recu', nom: 'Bavard', texte: 'Deux', heure: t - 80, canal: 0 },
+              { sens: 'recu', nom: 'Alice', texte: '@[Bob] tu es où ?', heure: t - 70, canal: 0 },
+              { sens: 'recu', nom: 'Alice', texte: '@[prometheus] tu me reçois ?', heure: t - 60, canal: 0 },
+              { sens: 'recu', nom: 'Bavard', texte: 'Trois', heure: t - 50, canal: 0 }],
     outil: { sauvegardes: { meshtastic: t - 86400, meshcore: 0 }, versions: { meshtastic: ['2.7.15'], meshcore: ['1.10.0'] }, radios: [] }
   };
 }
@@ -135,7 +141,10 @@ function api(meth, u, corps) {
       if (corps.action === 'config-ecrire') return [200, { ok: true, r: { sauvegarde: 'meshtastic-2026-11-27.yaml', redemarre: true } }, sc.delaiEcriture];
       return [200, { ok: true, r: {} }];
     }
-    case '/admin-api/theme': case '/admin-api/reglages': case '/admin-api/wifi': case '/admin-api/energie': return [200, {}];
+    case '/admin-api/reglages':
+      if (corps.section === 'mesh') { Object.assign(sc.mesh, corps.valeurs); return [200, sc.mesh]; }
+      return [200, {}];
+    case '/admin-api/theme': case '/admin-api/wifi': case '/admin-api/energie': return [200, {}];
   }
   return null;
 }
@@ -335,6 +344,12 @@ const PAGES = [
     } },
   { nom: 'parametres session expirée', url: '/parametres/', scenario: { sessionExpiree: true }, attente: 2500, erreursPermises: [/status of 401/], sansTexte: true,
     verifs: [vrai(`location.pathname === '/connexion.html' && new URLSearchParams(location.search).get('retour') === '/parametres/'`, 'retour à la connexion avec l’adresse de retour')] },
+  { nom: 'parametres radio : options des messages', url: '/parametres/#radio', capture: 'parametres-radio.png', attente: 2000,
+    verifs: [vrai(`document.getElementById('mesh-couleurs').checked && document.getElementById('mesh-attenuer').checked && document.getElementById('mesh-masquer').checked && /1 expéditeur masqué/.test(${txt('#val-masques')})`, 'les 3 options des messages, et le nombre d’expéditeurs masqués')],
+    gestes: async p => {
+      await p.eval(`document.getElementById('mesh-attenuer').click()`); await attendre(500);
+      return [await p.verif(vrai(`!document.getElementById('mesh-attenuer').checked && document.getElementById('mesh-masquer').checked`, 'option éteinte d’un toucher (la station l’a enregistrée : la page relue la garde éteinte)'))];
+    } },
   { nom: 'affiche', url: '/parametres/affiche.html', attente: 1200 },
   // ----- Section Mesh
   { nom: 'mesh vue d’ensemble (nuit)', url: '/parametres/mesh/', theme: 'nuit', capture: 'mesh-ensemble-nuit.png', attente: 2000,
@@ -347,13 +362,25 @@ const PAGES = [
     verifs: [vrai(`/rebranchez-la/.test(${txt('#garde-fou')}) && document.getElementById('garde-fou').className === 'avertir' && !document.getElementById('garde-fou').hidden`, 'abandon : la consigne, en orange'),
       vrai(`/ne revient pas/.test(${txt('#reseau')})`, 'la ligne du haut le dit')] },
   { nom: 'mesh noeuds', url: '/parametres/mesh/noeuds.html', attente: 1500, verifs: [vrai(`document.querySelectorAll('#liste .ligne-m').length === 2`, '2 radios')] },
-  { nom: 'mesh messages', url: '/parametres/mesh/messages.html', attente: 1500,
+  { nom: 'mesh messages', url: '/parametres/mesh/messages.html', capture: 'mesh-messages.png', attente: 1500,
     verifs: [vrai(`/Bonjour la station/.test(${txt('#journal')})`, 'le journal radio'),
-      vrai(`document.querySelectorAll('#journal .plus').length === 2`, 'un bouton « + trajet » par message passé par des relais')],
+      vrai(`document.querySelectorAll('#journal .plus').length === 2`, 'un bouton « + trajet » par message passé par des relais'),
+      vrai(`(() => { const a = document.querySelector('#journal a.lien-texte'); return a && a.href == 'https://instagram.com/jeanne_44' && a.target == '_blank' && /noopener/.test(a.rel) && document.querySelectorAll('#journal a').length == 1 && !document.querySelector('#journal .texte b') && a.parentNode.textContent.includes('<b>pas gras</b>'); })()`, 'un lien dans un message est cliquable, le reste reste du texte'),
+      vrai(`(() => { const p = [...document.querySelectorAll('#journal .ligne-m')].map(l => [l.querySelector('b').textContent, (l.querySelector('.puce-exp') || {}).className || '']); const c = n => p.filter(x => x[0] == n).map(x => x[1]); return new Set(c('Jeanne')).size == 1 && new Set(c('Loin')).size == 1 && c('Jeanne')[0] !== c('Loin')[0] && c('Jeanne')[0].startsWith('puce-exp exp-') && c('La station')[0] == ''; })()`, 'une pastille de couleur par expéditeur, la même pour ses messages, aucune pour la station')],
     gestes: async p => {
       await p.eval(`document.querySelector('#journal .plus').click()`); await attendre(800);
       await p.eval(`afficherJournal()`); await attendre(500);        // le rafraichissement des 15 s : le panneau reste ouvert
-      return [await p.verif(vrai(`document.querySelectorAll('#journal .trajet:not([hidden])').length === 1`, 'même chemin : seul le message touché s’ouvre, et le reste au rafraîchissement')),
+      const lignes = `[...document.querySelectorAll('#journal .ligne-m')]`, deAlice = t => `${lignes}.find(l => l.querySelector('.texte').textContent.startsWith('${t}'))`;
+      const masques = [await p.verif(vrai(`document.querySelectorAll('#journal .ligne-masquee').length == 1 && /3 messages de Bavard masqués/.test(${txt('#journal .ligne-masquee')}) && !${lignes}.some(l => l.querySelector('b').textContent == 'Bavard') && document.querySelector('#journal .ligne-masquee') == document.querySelector('#journal').firstElementChild`, 'expéditeur masqué : une seule ligne, en tête (son dernier message), aucun de ses messages')),
+        await p.verif(vrai(`${deAlice('@[Bob]')}.classList.contains('entre-autres') && !${deAlice('@[prometheus]')}.classList.contains('entre-autres') && !document.querySelectorAll('#journal .entre-autres b')[1]`, 'en gris : le message adressé à Bob, pas celui adressé à la station'))];
+      await p.eval(`[...document.querySelectorAll('#journal .ligne-masquee .lien')].find(b => b.textContent == 'Afficher').click()`); await attendre(300);
+      masques.push(await p.verif(vrai(`document.querySelectorAll('#journal .ligne-m.deplie').length == 3 && /Replier/.test(${txt('#journal .ligne-masquee')})`, 'Afficher : ses 3 messages dépliés sous la ligne')));
+      await p.eval(`[...document.querySelector(${JSON.stringify('#journal')}).querySelectorAll('.ligne-m')].find(l => l.querySelector('b').textContent == 'Jeanne').querySelector('.lien').click()`); await attendre(500);
+      masques.push(await p.verif(vrai(`document.querySelectorAll('#journal .ligne-masquee').length == 2 && /2 messages de Jeanne masqués/.test(${txt('#journal')}) && !${lignes}.some(l => l.querySelector('b').textContent == 'Jeanne' && !l.classList.contains('deplie'))`, 'Masquer Jeanne : ses 2 messages repliés à leur tour')));
+      await p.eval(`[...document.querySelectorAll('#journal .ligne-masquee')].find(l => /Bavard/.test(l.textContent)).querySelectorAll('.lien')[1].click()`); await attendre(500);
+      masques.push(await p.verif(vrai(`document.querySelectorAll('#journal .ligne-masquee').length == 1 && ${lignes}.filter(l => l.querySelector('b').textContent == 'Bavard' && !l.classList.contains('deplie')).length == 3`, 'Ne plus masquer Bavard : ses 3 messages reviennent')));
+      await p.eval(`[...document.querySelectorAll('#journal .ligne-masquee')][0].querySelectorAll('.lien')[1].click()`); await attendre(500);
+      return [...masques, await p.verif(vrai(`document.querySelectorAll('#journal .trajet:not([hidden])').length === 1`, 'même chemin : seul le message touché s’ouvre, et le reste au rafraîchissement')),
         await p.verif(vrai(`document.querySelectorAll('.trajet .etapes li').length === 4`, 'trajet : 3 relais + la station')),
         await p.verif(vrai(`/Relais <b>Cap<\\/b>/.test(${txt('.trajet .etapes')}) && !document.querySelector('.trajet .etapes b b')`, 'un nom de radio reste du texte')),
         await p.verif(vrai(`document.querySelectorAll('.trajet svg circle.relais').length === 2 && document.querySelectorAll('.trajet svg .trou').length === 1`, 'carte : 2 relais situés, pointillés sur le trou')),

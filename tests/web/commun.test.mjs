@@ -46,6 +46,7 @@ function monde({ langue = 'fr', chemin = '/parametres/', fetch, mesh = false } =
     document: {
       body: null, documentElement: {},
       createElement: tag => new Element(tag),
+      createTextNode: t => ({ texte: String(t) }),
       getElementById: id => ids[id] || null,
       addEventListener() {}, querySelectorAll: () => []
     },
@@ -408,4 +409,28 @@ test('mesh.js : l’outil radio est lance par un ordre numerote', async () => {
   m.ctx.lancerOutil('detecter', '{}');
   await m.avancer(3000);
   assert.match(s.deposes[0] || '', /^\/ajouter\/commande\/radio-detecter@/);
+});
+
+// ----- Liens dans un texte (28/11/2026) : un lien de message doit etre cliquable, le reste rester du texte
+function morceaux(texte) {
+  const m = monde(), parent = { enfants: [], appendChild(e) { this.enfants.push(e); return e; } };
+  m.ctx.texteAvecLiens(parent, texte);
+  return parent.enfants.map(e => e.tagName === 'a' ? ['a', e.textContent, e.href, e.target, e.rel] : ['t', e.texte]);
+}
+test('texteAvecLiens : les adresses deviennent des liens, la ponctuation reste dans la phrase', () => {
+  assert.deepEqual(morceaux('Suivez-moi sur https://www.instagram.com/jeanne_44/ !'), [
+    ['t', 'Suivez-moi sur '], ['a', 'https://www.instagram.com/jeanne_44/', 'https://www.instagram.com/jeanne_44/', '_blank', 'noopener noreferrer nofollow'], ['t', ' !']]);
+  assert.deepEqual(morceaux('voir www.meshcore.co.uk.'), [['t', 'voir '], ['a', 'www.meshcore.co.uk', 'https://www.meshcore.co.uk', '_blank', 'noopener noreferrer nofollow'], ['t', '.']]);
+  assert.deepEqual(morceaux('instagram.com/p/Cx_1 et (https://fr.wikipedia.org/wiki/Brest_(Finistère))'), [
+    ['a', 'instagram.com/p/Cx_1', 'https://instagram.com/p/Cx_1', '_blank', 'noopener noreferrer nofollow'], ['t', ' et ('],
+    ['a', 'https://fr.wikipedia.org/wiki/Brest_(Finistère)', 'https://fr.wikipedia.org/wiki/Brest_(Finistère)', '_blank', 'noopener noreferrer nofollow'], ['t', ')']]);
+  assert.deepEqual(morceaux('deux liens http://a.fr/x, https://b.org'), [['t', 'deux liens '], ['a', 'http://a.fr/x', 'http://a.fr/x', '_blank', 'noopener noreferrer nofollow'], ['t', ', '], ['a', 'https://b.org', 'https://b.org', '_blank', 'noopener noreferrer nofollow']]);
+});
+test('texteAvecLiens : jamais de HTML, ni de javascript:, ni d’adresse e-mail ou de nombre pris pour un lien', () => {
+  assert.deepEqual(morceaux('<b>salut</b> javascript:alert(1)'), [['t', '<b>salut</b> javascript:alert(1)']]);
+  assert.deepEqual(morceaux('écris à jeanne@gmail.com/'), [['t', 'écris à jeanne@gmail.com/']]);
+  assert.deepEqual(morceaux('SNR 4.5/10 et 1.2.3/4'), [['t', 'SNR 4.5/10 et 1.2.3/4']]);
+  assert.deepEqual(morceaux('https://x.fr/"onmouseover="a'), [['a', 'https://x.fr/', 'https://x.fr/', '_blank', 'noopener noreferrer nofollow'], ['t', '"onmouseover="a']]);
+  assert.deepEqual(morceaux(''), []);
+  assert.deepEqual(morceaux(null), []);
 });

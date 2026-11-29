@@ -121,6 +121,14 @@ How the station knows: every MeshCore relay adds the first 1, 2 or 3 bytes of it
 
 Direct messages routed along a known path, and every Meshtastic message, do not carry their relays: there is no button on them.
 
+## Reading a busy channel
+
+In **Messages**, a web address in a message (`https://…`, `www.…` or `instagram.com/…`) is a **link** that opens in a new tab; the rest of the message stays plain text. Three options in **Settings › Radio**, all off by default, help on a channel where many people write:
+
+- **A colour per sender**: a small coloured dot in front of each name, always the same for the same person. The first ten senders each get their own colour; you see at once who sends many messages in a row.
+- **Grey out talk between others**: on a channel, MeshCore users answer each other in public by starting with `@[Nickname]`. Such a message meant for someone else is shown smaller and in grey; one starting with the station's own name stays normal.
+- **Hide senders**: a **Hide** button next to each name folds every message of that person into a single line (*12 messages from X hidden*), with **Show** to unfold them and **Unhide** to bring them back. The list is kept by the station, the same on every device; nothing is deleted.
+
 ## Technical log (Full)
 
 Every packet the station's radio heard or sent in the last six hours, newest first, refreshed every three seconds: time, heard/sent, kind, from and to, signal, hops, relaying radio, and its decoded content (text, position, card, metrics, route, neighbours, advert). Filter by kind or radio, *Pause*, *Export the last 24 h (JSON)*. Below, the details of the radio tool's last operation.

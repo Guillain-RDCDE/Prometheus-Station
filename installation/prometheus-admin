@@ -428,6 +428,11 @@ def regler(section, valeurs):
             if not isinstance(v, list) or not all(c in CATEGORIES for c in v):
                 return None
             v = [c for c in CATEGORIES if c in v]
+        elif k == 'masques':
+            # Mesh > Messages : expediteurs masques (cle = identifiant de la radio, ou « nom:Pseudo » sur un canal MeshCore)
+            if not isinstance(v, list) or len(v) > 500 or not all(isinstance(x, str) and 0 < len(x) <= 120 for x in v):
+                return None
+            v = list(dict.fromkeys(v))
         elif k in CHOIX:
             if v not in CHOIX[k] or isinstance(v, bool):
                 return None

@@ -30,6 +30,7 @@ addEventListener('pageshow', function (e) { if (e.persisted) document.querySelec
   /* Passe par la radio : un mot discret a cote de l'heure */
   .signe-radio { font-size: .68rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--gris); border: 1px solid var(--trait); border-radius: 4px; padding: 1px 5px; }
   .texte-msg { white-space: pre-wrap; overflow-wrap: break-word; line-height: 1.5; }
+  .texte-msg a.lien-texte { color: var(--accent); text-decoration: underline; overflow-wrap: anywhere; }
   .effacer { margin-left: auto; font: inherit; font-size: .8rem; color: var(--pale); background: none; border: 0; cursor: pointer; padding: 0 2px; }
   .effacer:hover { color: var(--rouge-urgence); }
 
@@ -154,7 +155,7 @@ function charger() {
         };
         tete.appendChild(x);
       }
-      var texte = document.createElement('div'); texte.className = 'texte-msg'; texte.textContent = m.texte;
+      var texte = document.createElement('div'); texte.className = 'texte-msg'; texteAvecLiens(texte, m.texte);
       msg.appendChild(tete); msg.appendChild(texte);
       fil.appendChild(msg);
     });

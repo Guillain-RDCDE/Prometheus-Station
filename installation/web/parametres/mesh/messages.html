@@ -47,7 +47,33 @@ function nomCanal(i) {
   var c = ((station.details || {}).canaux || []).filter(function (x) { return x.index === i; })[0];
   return c ? c.nom : T('Canal ', 'Channel ') + i;
 }
+// Couleur par expediteur (Parametres > Mesh) : une pastille devant le nom, toujours la meme pour la meme personne.
+// 10 couleurs ; donnees dans l'ordre d'arrivee, d'apres le nom (hachage), la suivante libre si deja prise : les
+// 10 premiers expediteurs ont chacun la leur, et un expediteur garde la sienne d'un rafraichissement a l'autre.
+var couleurs = null;
+function cleExp(m) { return m.de || 'nom:' + (m.nom || '?'); }
+function ajouterPuce(parent, m) {
+  if (m.sens !== 'recu' || !couleurs || couleurs[cleExp(m)] === undefined) return;   // Historique : pas tous dans le journal
+  var pc = el('span', 'puce-exp exp-' + couleurs[cleExp(m)]); pc.setAttribute('aria-hidden', 'true');
+  parent.appendChild(pc);
+}
+function attribuerCouleurs() {
+  if (!(station.mesh || {}).couleurs) { couleurs = null; return; }
+  var prises = {}, n = 0;
+  couleurs = {};
+  journal.forEach(function (m) {
+    if (m.sens !== 'recu') return;
+    var k = cleExp(m);
+    if (k in couleurs) return;
+    var h = 0;
+    for (var i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0;
+    var c = h % 10;
+    if (n < 10) while (prises[c]) c = (c + 1) % 10;
+    prises[c] = true; couleurs[k] = c; n++;
+  });
+}
 function afficherJournal() {
+  attribuerCouleurs();
   var j = journal.slice().reverse(), canaux = (station.details || {}).canaux || [], vus = {};
   canaux.forEach(function (c) { vus[c.index] = true; });
   j.forEach(function (m) { if (!m.direct) vus[m.canal || 0] = true; });
@@ -64,11 +90,60 @@ function afficherJournal() {
   var liste = j.filter(function (m) { return filtre === 'tout' || (filtre === 'direct' ? m.direct : !m.direct && 'c' + (m.canal || 0) === filtre); });
   var zone = $('journal'); zone.innerHTML = '';
   if (!liste.length) { zone.appendChild(el('p', 'rien', T('Aucun message radio pour l’instant.', 'No radio message yet.'))); return; }
-  liste.forEach(function (m) { zone.appendChild(ligneMessage(m, true)); });
+  // Expediteurs masques : une seule ligne par personne (a la place de son message le plus recent), qu'on peut deplier
+  var masques = {}, compte = {}, places = {};
+  if (reglageMesh('masquer')) (station.mesh.masques || []).forEach(function (k) { masques[k] = true; });
+  liste.forEach(function (m) { if (estMasque(m, masques)) compte[cleExp(m)] = (compte[cleExp(m)] || 0) + 1; });
+  liste.forEach(function (m) {
+    var k = cleExp(m);
+    if (!estMasque(m, masques)) { zone.appendChild(ligneMessage(m, true)); return; }
+    if (!places[k]) { places[k] = true; zone.appendChild(ligneMasquee(m, compte[k])); }
+    if (masquesOuverts[k]) { var l = ligneMessage(m, true); l.classList.add('deplie'); zone.appendChild(l); }
+  });
+}
+function reglageMesh(k) { return !!(station && station.mesh && station.mesh[k]); }
+
+// ----- Masquer un expediteur (Parametres > Mesh) : la liste est gardee par la station (reglage mesh.masques),
+// la meme sur tous les appareils. Ses messages restent dans le journal : seulement replies ici.
+var masquesOuverts = {};
+function estMasque(m, masques) { return m.sens === 'recu' && masques[cleExp(m)] === true; }
+function changerMasques(k, oui) {
+  var l = (station.mesh.masques || []).filter(function (x) { return x !== k; });
+  if (oui) l.push(k);
+  return envoyer('/admin-api/reglages', { section: 'mesh', valeurs: { masques: l } }).then(function (r) {
+    if (r.ok) { station.mesh = r.d; if (!oui) delete masquesOuverts[k]; afficherJournal(); }
+    else alerte(r.erreur);
+  });
+}
+function alerte(texte) { $('erreur').textContent = texte; $('erreur').className = 'erreur'; }
+function ligneMasquee(m, n) {
+  var k = cleExp(m), c = el('div', 'ligne-masquee'), ouvert = !!masquesOuverts[k];
+  ajouterPuce(c, m);
+  c.appendChild(el('span', 'resume', n + (n > 1 ? T(' messages de ', ' messages from ') : T(' message de ', ' message from '))));
+  c.lastChild.appendChild(el('b', '', m.nom || '?'));
+  c.lastChild.appendChild(document.createTextNode(n > 1 ? T(' masqués', ' hidden') : T(' masqué', ' hidden')));
+  var voir = el('button', 'lien', ouvert ? T('Replier', 'Fold') : T('Afficher', 'Show')); voir.type = 'button';
+  voir.onclick = function () { masquesOuverts[k] = !masquesOuverts[k]; afficherJournal(); };
+  var plus = el('button', 'lien', T('Ne plus masquer', 'Unhide')); plus.type = 'button';
+  plus.onclick = function () { plus.disabled = true; changerMasques(k, false); };
+  var b = el('span', 'boutons'); b.appendChild(voir); b.appendChild(plus); c.appendChild(b);
+  return c;
+}
+
+// ----- En gris : un message de canal qui commence par « @[Pseudo] » adresse a quelqu'un d'autre que la station
+// (MeshCore ecrit ainsi une reponse a une personne precise, que tout le canal recoit)
+function pourAutrui(m) {
+  if (m.sens !== 'recu' || m.direct) return false;
+  var r = /^\s*@\[([^\]]+)\]/.exec(m.texte || '');
+  if (!r) return false;
+  var moi = [(station.etat || {}).nom, ((station.details || {}).moi || {}).nom].filter(Boolean).map(function (x) { return x.trim().toLowerCase(); });
+  return moi.indexOf(r[1].trim().toLowerCase()) < 0;
 }
 function ligneMessage(m, repondre) {
   var c = el('div', 'ligne-m'), haut = el('div', 'haut');
   var qui = m.sens === 'emis' ? T('La station', 'The station') + (m.direct ? ' → ' + (m.nom_a || m.a) : '') : m.nom;
+  ajouterPuce(haut, m);
+  if (reglageMesh('attenuer') && pourAutrui(m)) c.classList.add('entre-autres');
   haut.appendChild(el('b', '', qui));
   haut.appendChild(el('span', 'heure', heure(m.heure)));
   if (m.direct) haut.appendChild(el('span', 'mot', T('direct', 'direct')));
@@ -84,8 +159,16 @@ function ligneMessage(m, repondre) {
     rep.onclick = function () { choisirDest('n:' + m.de, m.nom); $('texte').focus(); scrollTo(0, $('ecrire').offsetTop - 20); };
     haut.appendChild(rep);
   }
+  if (repondre && m.sens === 'recu' && reglageMesh('masquer')) {
+    var k = cleExp(m), deja = (station.mesh.masques || []).indexOf(k) >= 0;
+    var msq = el('button', 'lien', deja ? T('Ne plus masquer', 'Unhide') : T('Masquer', 'Hide')); msq.type = 'button';
+    msq.title = deja ? '' : T('Replier tous les messages de ', 'Fold every message from ') + (m.nom || '?');
+    if (!haut.querySelector('.lien')) msq.style.marginLeft = 'auto';
+    msq.onclick = function () { msq.disabled = true; changerMasques(k, !deja); };
+    haut.appendChild(msq);
+  }
   c.appendChild(haut);
-  c.appendChild(el('div', 'texte', m.texte));
+  c.appendChild(texteAvecLiens(el('div', 'texte'), m.texte));
   var sig = [];
   if (typeof m.snr === 'number') sig.push('SNR ' + virgule(m.snr) + ' dB');
   if (m.rssi) sig.push('RSSI ' + m.rssi + ' dBm');

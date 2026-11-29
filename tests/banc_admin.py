@@ -134,9 +134,13 @@ justes = [('/theme', {'nom': 'nuit'}), ('/wifi', {'nom': 'Station du banc'}), ('
           ('/reglages', {'section': 'registre', 'valeurs': {'active': True}}),
           ('/reglages', {'section': 'entraide', 'valeurs': {'active': True, 'duree': 24}}),
           ('/reglages', {'section': 'radio', 'valeurs': {'active': True, 'delai': 30}}),
-          ('/reglages', {'section': 'ecran', 'valeurs': {'veille': 15}})]
+          ('/reglages', {'section': 'ecran', 'valeurs': {'veille': 15}}),
+          ('/reglages', {'section': 'mesh', 'valeurs': {'masquer': True, 'masques': ['nom:Bavard', '!a1b2c3d4', 'nom:Bavard']}})]
 for p, d in justes:
     appel('POST', p, d, nom='juste %s %s' % (p, json.dumps(d, sort_keys=True)))
+# Expediteurs masques (Mesh > Messages) : une liste de textes courts, rien d'autre
+for v in ('nom:Bavard', ['x' * 121], [''], [3], ['a'] * 501):
+    appel('POST', '/reglages', {'section': 'mesh', 'valeurs': {'masques': v}}, nom='absurde /reglages masques %s' % json.dumps(v)[:40])
 
 # 4. Les visiteurs : messages, registre, entraide, recherches
 appel('POST', '/api/messages', {'texte': ''}, connecte=False, nom='message vide')

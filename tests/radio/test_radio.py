@@ -172,6 +172,40 @@ class GardeFouMeshCore(Base):
         self.assertEqual(s['autres']['multi_acks'], 1)
 
 
+class LectureDesCanaux(unittest.TestCase):
+    """30/11/2026, vraie radio : la reponse du canal 0 est arrivee en retard et a ete rangee a la place 36 (faux
+    doublon « Public »). lire_canal verifie le numero que donne la reponse, et redemande."""
+
+    def lire(self, reponses, i):
+        appels = []
+
+        class Commandes:
+            async def get_channel(self, n):
+                appels.append(n)
+                return reponses.pop(0)
+
+        class Radio:
+            commands = Commandes()
+        return asyncio.run(r.sauv.lire_canal(Radio(), i)), appels
+
+    def canal(self, idx, nom):
+        return aide.Ev(aide.EventType.CHANNEL_INFO, {'channel_idx': idx, 'channel_name': nom, 'channel_secret': bytes(16)})
+
+    def test_une_reponse_en_retard_est_ecartee(self):
+        c, appels = self.lire([self.canal(0, 'Public'), self.canal(36, '')], 36)
+        self.assertEqual(c['channel_name'], '')
+        self.assertEqual(appels, [36, 36])
+
+    def test_trois_reponses_fausses_rien(self):
+        c, appels = self.lire([self.canal(0, 'Public')] * 3, 36)
+        self.assertIsNone(c)
+        self.assertEqual(len(appels), 3)
+
+    def test_pas_de_canal(self):
+        c, _ = self.lire([aide.Ev(aide.EventType.ERROR, {})], 5)
+        self.assertIsNone(c)
+
+
 class GardeFouMeshtastic(Base):
     """Le chemin commun sous Meshtastic (fonctions de la bibliotheque remplacees : pas de radio)."""
 

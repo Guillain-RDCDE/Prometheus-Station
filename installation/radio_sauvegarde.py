@@ -103,6 +103,21 @@ def meshcore(moi, cle, canaux, contacts):
             'cle': cle or '', 'canaux': list(canaux or []), 'contacts': list(contacts or [])}
 
 
+async def lire_canal(mc, i, essais=3):
+    """Le canal i d'une radio MeshCore (le payload de CHANNEL_INFO), ou None s'il n'y en a pas.
+    La reponse Bluetooth d'une demande precedente peut arriver en retard : le 30/11/2026 le canal 0 « Public » a ete
+    range a la place 36 (un faux doublon dans la page Canaux ; une sauvegarde prise a ce moment l'aurait garde et sa
+    remise l'aurait ecrit dans la radio). La reponse dit son numero (channel_idx) : on le verifie, et on redemande."""
+    from meshcore import EventType
+    for _ in range(essais):
+        r = await mc.commands.get_channel(i)
+        if r is None or r.type != EventType.CHANNEL_INFO:
+            return None
+        if (r.payload or {}).get('channel_idx', i) == i:
+            return r.payload
+    return None
+
+
 async def lire_meshcore(mc):
     """Lit une radio MeshCore connectee et renvoie sa sauvegarde (format meshcore())."""
     from meshcore import EventType
@@ -112,9 +127,9 @@ async def lire_meshcore(mc):
     info = await mc.commands.send_device_query()
     canaux = []
     for i in range(min(40, (info.payload or {}).get('max_channels') or 8) if info.type == EventType.DEVICE_INFO else 8):
-        c = await mc.commands.get_channel(i)
-        if c.type == EventType.CHANNEL_INFO and c.payload.get('channel_name'):
-            canaux.append({'index': i, 'nom': c.payload['channel_name'], 'secret': c.payload['channel_secret'].hex()})
+        c = await lire_canal(mc, i)
+        if c and c.get('channel_name'):
+            canaux.append({'index': i, 'nom': c['channel_name'], 'secret': c['channel_secret'].hex()})
     contacts = await mc.commands.get_contacts()
     return meshcore(moi, cle.payload.get('private_key').hex() if cle.type == EventType.PRIVATE_KEY else '', canaux,
                     contacts.payload.values() if contacts.type == EventType.CONTACTS else [])

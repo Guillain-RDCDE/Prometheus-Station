@@ -16,20 +16,47 @@
 addEventListener('pageshow', function (e) { if (e.persisted) document.querySelector('link[href^="/theme.css"]').href = '/theme.css?' + Date.now(); });
 </script>
 <style>
-  .erreur { color: var(--rouge-urgence); min-height: 1.5em; margin: 10px 0 0; }
+  /* Refonte du 30/11/2026 : une carte au milieu de l'ecran, le phare de la station, un seul champ */
+  body { background: var(--fond); }
+  main.connexion { max-width: 420px; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; padding-top: 32px; padding-bottom: 32px; }
+  .carte-connexion { background: var(--carte); border: 1px solid var(--trait); border-radius: 18px; box-shadow: 0 1px 2px rgba(15,23,32,.05), 0 8px 24px rgba(15,23,32,.06); padding: 28px 24px 22px; }
+  .phare { display: block; width: 52px; height: 52px; border-radius: 14px; margin: 0 0 16px; }
+  .carte-connexion h1 { font-size: 1.5rem; letter-spacing: -.02em; margin: 0 0 6px; }
+  .carte-connexion .sous { color: var(--gris); font-size: .93rem; line-height: 1.45; margin: 0 0 20px; }
+  .carte-connexion label { display: block; font-size: .85rem; font-weight: 600; color: var(--gris); margin: 0 0 6px; }
+  .champ-mdp { position: relative; }
+  .champ-mdp .champ { padding-right: 86px; margin-bottom: 10px; }
+  .voir { position: absolute; right: 8px; top: 8px; font: inherit; font-size: .85rem; font-weight: 600; color: var(--accent); background: none; border: 0; padding: 6px 8px; cursor: pointer; border-radius: 8px; }
+  .voir:hover { background: var(--accent-pale); }
+  .carte-connexion .bouton { margin-top: 6px; border-radius: 12px; }
+  .erreur { color: var(--rouge-urgence); font-size: .9rem; min-height: 1.4em; margin: 10px 0 0; }
+  .erreur:empty { min-height: 0; margin: 0; }
+  .bas-connexion { text-align: center; margin-top: 18px; font-size: .92rem; }
+  .bas-connexion a { color: var(--gris); }
+  .bas-connexion a:hover { color: var(--encre); }
 </style>
 </head>
 <body>
-<main>
-  <a class="retour" href="/" data-en="← Home">← Accueil</a>
-  <h1 id="titre">Administration</h1>
-  <p class="sous" id="aide"></p>
-  <form id="form">
-    <input class="champ" id="mdp" type="password" placeholder="Mot de passe" data-en-ph="Password" autocomplete="current-password" autofocus>
-    <input class="champ" id="mdp2" type="password" placeholder="Encore une fois" data-en-ph="Once again" autocomplete="new-password" hidden>
-    <button class="bouton" id="bouton" data-en="Enter">Entrer</button>
-    <p class="erreur" id="erreur"></p>
-  </form>
+<main class="connexion">
+  <div class="carte-connexion">
+    <img class="phare" src="/apple-touch-icon.png" alt="">
+    <h1 id="titre" data-en="Station settings">Paramètres de la station</h1>
+    <p class="sous" id="aide" data-en="For the person who looks after the station.">Réservé à la personne qui s’occupe de la station.</p>
+    <form id="form">
+      <label for="mdp" data-en="Password">Mot de passe</label>
+      <div class="champ-mdp">
+        <input class="champ" id="mdp" type="password" autocomplete="current-password" autofocus>
+        <button class="voir" id="voir" type="button" data-en="Show">Afficher</button>
+      </div>
+      <div id="zone-mdp2" hidden>
+        <label for="mdp2" data-en="Once again">Encore une fois</label>
+        <input class="champ" id="mdp2" type="password" autocomplete="new-password">
+      </div>
+      <button class="bouton" id="bouton" data-en="Enter">Entrer</button>
+      <p class="erreur" id="erreur"></p>
+    </form>
+  </div>
+  <p class="bas-connexion"><a class="retour" href="/" data-en="‹ Back to the home page">‹ Retour à l’accueil</a></p>
 </main>
 <script>
 var retour = new URLSearchParams(location.search).get('retour') || '/parametres/';
@@ -43,11 +70,17 @@ lire('/admin-api/etat').then(function (e) {
     document.getElementById('titre').textContent = T('Choisissez un mot de passe', 'Choose a password');
     document.getElementById('aide').textContent = T('Il protège les paramètres et l’ajout de fichiers. Vous pourrez le changer plus tard.', 'It protects the settings and adding files. You can change it later.');
     document.getElementById('mdp').autocomplete = 'new-password';
-    document.getElementById('mdp2').hidden = false;
+    document.getElementById('zone-mdp2').hidden = false;
     document.getElementById('bouton').textContent = T('Valider', 'Confirm');
   }
 }).catch(function () {});
 
+// Afficher / cacher ce qu'on tape (utile sur un telephone)
+document.getElementById('voir').onclick = function () {
+  var champs = [document.getElementById('mdp'), document.getElementById('mdp2')], cache = champs[0].type === 'password';
+  champs.forEach(function (c) { c.type = cache ? 'text' : 'password'; });
+  this.textContent = cache ? T('Cacher', 'Hide') : T('Afficher', 'Show');
+};
 document.getElementById('form').addEventListener('submit', function (ev) {
   ev.preventDefault();
   var mdp = document.getElementById('mdp').value, erreur = document.getElementById('erreur');

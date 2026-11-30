@@ -1733,9 +1733,9 @@ class StationMeshCore(Pilote):
             version = info.payload.get('ver', '') if info.type == EventType.DEVICE_INFO else ''
             canaux = []
             for i in range(min(40, info.payload.get('max_channels') or 8) if info.type == EventType.DEVICE_INFO else 8):
-                r = await mc.commands.get_channel(i)
-                if r.type == EventType.CHANNEL_INFO and r.payload.get('channel_name'):
-                    canaux.append({'index': i, 'role': 'principal' if i == 0 else 'secondaire', 'nom': r.payload['channel_name']})
+                c = await sauv.lire_canal(mc, i)
+                if c and c.get('channel_name'):
+                    canaux.append({'index': i, 'role': 'principal' if i == 0 else 'secondaire', 'nom': c['channel_name']})
             await mc.ensure_contacts()
             noeuds = []
             for c in list(mc.contacts.values()):
@@ -1809,10 +1809,10 @@ class StationMeshCore(Pilote):
         canaux = []
         n = (res.get('appareil') or {}).get('max_channels') or 8
         for i in range(n):
-            r = await mc.commands.get_channel(i)
-            if r.type == EventType.CHANNEL_INFO:
-                canaux.append({'index': i, 'nom': r.payload.get('channel_name', ''), 'secret': r.payload['channel_secret'].hex(),
-                               'empreinte': r.payload.get('channel_hash')})
+            c = await sauv.lire_canal(mc, i)
+            if c:
+                canaux.append({'index': i, 'nom': c.get('channel_name', ''), 'secret': c['channel_secret'].hex(),
+                               'empreinte': c.get('channel_hash')})
         res['canaux'] = canaux
         return res
 

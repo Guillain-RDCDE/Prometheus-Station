@@ -165,6 +165,8 @@ function formCanal(c) {
 }
 
 // ===================================================================== MeshCore
+// Le secret du canal « Public » de MeshCore, le meme dans toutes les radios (connu de tous)
+var SECRET_PUBLIC_MESHCORE = '8b3387e9c5cdea6ac9e5edbaa115cd72';
 function pageMeshCore() {
   var z = $('contenu'); z.innerHTML = '';
   titreAvecAide(z, 'Canaux', 'Channels', 'Un canal MeshCore : un nom et un secret. « Public » est commun à tous ; un nom qui commence par « # » (#secours) a un secret tiré de son nom : tous ceux qui tapent le même nom se retrouvent.', 'A MeshCore channel: a name and a secret. « Public » is shared by all; a name starting with « # » (#rescue) has a secret derived from its name: everyone typing the same name meets.');
@@ -175,8 +177,8 @@ function pageMeshCore() {
     h.appendChild(el('span', 'nom', c.nom)); if (MODE === 'complet') h.appendChild(el('span', 'quand', '#' + c.index)); li.appendChild(h);
     // Un canal « #nom » : son secret se deduit du nom, donc quiconque connait le nom peut le lire
     li.appendChild(el('div', 'infos', MODE === 'complet'
-      ? (c.nom.charAt(0) === '#' ? T('secret tiré du nom', 'secret derived from the name') : c.index === 0 ? T('canal public', 'public channel') : T('secret privé', 'private secret'))
-      : (c.nom.charAt(0) === '#' ? T('Ouvert : quiconque connaît son nom peut lire', 'Open: anyone who knows its name can read') : c.index === 0 ? T('Public : tout le monde peut lire', 'Public: everyone can read') : T('Privé : seuls ceux qui ont la clé lisent', 'Private: only those with the key can read'))));
+      ? (c.nom.charAt(0) === '#' ? T('secret tiré du nom', 'secret derived from the name') : String(c.secret).toLowerCase() === SECRET_PUBLIC_MESHCORE ? T('canal public', 'public channel') : T('secret privé', 'private secret'))
+      : (c.nom.charAt(0) === '#' ? T('Ouvert : quiconque connaît son nom peut lire', 'Open: anyone who knows its name can read') : String(c.secret).toLowerCase() === SECRET_PUBLIC_MESHCORE ? T('Public : tout le monde peut lire', 'Public: everyone can read') : T('Privé : seuls ceux qui ont la clé lisent', 'Private: only those with the key can read'))));
     var sec = el('div', 'secret complet-seul'), i = el('input', 'champ'); i.type = 'password'; i.readOnly = true; i.value = c.secret;
     var v = el('button', 'bouton secondaire', T('Afficher', 'Show')); v.type = 'button'; v.onclick = function () { i.type = i.type === 'password' ? 'text' : 'password'; };
     sec.appendChild(i); sec.appendChild(v); li.appendChild(sec);

@@ -86,7 +86,11 @@ const LU = {
   url: 'https://meshtastic.org/e/#CgMSAQESBggBQANIAQ'
 };
 // La meme radio sous MeshCore (config-lire) : un reglage radio qui n'est pas le reglage europeen recommande
-const LU_MC = { moi: { name: 'Prometheus', adv_lat: 0, adv_lon: 0, radio_freq: 869.525, radio_bw: 250, radio_sf: 11, radio_cr: 5, tx_power: 22, max_tx_power: 22 }, appareil: {} };
+const LU_MC = { moi: { name: 'Prometheus', adv_lat: 0, adv_lon: 0, radio_freq: 869.525, radio_bw: 250, radio_sf: 11, radio_cr: 5, tx_power: 22, max_tx_power: 22 }, appareil: {},
+  // Comme sur la vraie radio le 30/11 : le canal public en double (0 et 36, meme secret), un canal prive, un « #canal »
+  canaux: [{ index: 0, nom: 'Public', secret: '8b3387e9c5cdea6ac9e5edbaa115cd72' }, { index: 1, nom: 'Famille', secret: '00112233445566778899aabbccddeeff' },
+           { index: 2, nom: '#secours', secret: '9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d' }, { index: 3, nom: '', secret: '00000000000000000000000000000000' },
+           { index: 36, nom: 'Public', secret: '8B3387E9C5CDEA6AC9E5EDBAA115CD72' }] };
 const CATALOGUE = '<?xml version="1.0"?><feed>' + [['wikipedia_fr_all_maxi', 'Wikipédia', 'fra', 2600000], ['mdwiki_en_all_maxi', 'MDWiki', 'eng', 73000], ['wikem_en_all_maxi', 'WikEM', 'eng', 4000]]
   .map(x => `<entry><name>${x[0]}</name><title>${x[1]}</title><summary>Résumé</summary><language>${x[2]}</language><articleCount>${x[3]}</articleCount>` +
     `<link type="text/html" href="/encyclopedies/content/${x[0]}_2026-05"/></entry>`).join('') + '</feed>';
@@ -231,8 +235,16 @@ async function lancerChrome() {
   if (!/^\d+$/.test(port)) throw new Error('Chrome n’a pas donne son port en 60 s');
   return { chrome, profil, port };
 }
+// Les echanges avec Chrome lui-meme (pas avec les pages essayees) : 3 tentatives sur une erreur reseau. Le 30/11, sur un
+// Mac tres charge (un autre programme a 330 % du processeur), une connexion a 127.0.0.1 a expire au hasard.
+async function fetchChrome(url, o) {
+  for (let i = 1; ; i++) {
+    try { return await fetch(url, Object.assign({ signal: AbortSignal.timeout(20000) }, o)); }
+    catch (e) { if (i >= 3) throw e; await attendre(1000 * i); }
+  }
+}
 async function ouvrirOnglet(port) {
-  const t = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })).json();
+  const t = await (await fetchChrome(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })).json();
   const ws = new WebSocket(t.webSocketDebuggerUrl);
   await new Promise((ok, ko) => { ws.onopen = ok; ws.onerror = ko; });
   let id = 0; const attente = new Map(), ecoutes = [];
@@ -245,7 +257,7 @@ async function ouvrirOnglet(port) {
     const i = ++id; attente.set(i, m => (m.error ? ko(new Error(method + ' : ' + m.error.message)) : ok(m.result)));
     ws.send(JSON.stringify({ id: i, method, params }));
   });
-  return { cmd, ecouter: f => ecoutes.push(f), fermer: async () => { ws.close(); await fetch(`http://127.0.0.1:${port}/json/close/${t.id}`); } };
+  return { cmd, ecouter: f => ecoutes.push(f), fermer: async () => { ws.close(); await fetchChrome(`http://127.0.0.1:${port}/json/close/${t.id}`); } };
 }
 
 // ===================================================================== Les pages
@@ -263,7 +275,16 @@ const txt = s => `(document.querySelector(${JSON.stringify(s)}) || {}).textConte
 const PAGES = [
   // ----- Pages des visiteurs
   { nom: 'accueil', url: '/', verifs: [vrai(`!document.getElementById('porte-registre').hidden`, 'la porte du registre est ouverte')] },
-  { nom: 'connexion', url: '/connexion.html' },
+  { nom: 'connexion', url: '/connexion.html', capture: 'connexion.png',
+    verifs: [vrai(`document.querySelector('.carte-connexion .phare').naturalWidth > 0 && /Paramètres de la station/.test(${txt('#titre')}) && document.getElementById('zone-mdp2').hidden`, 'une carte, le phare, un seul champ')],
+    gestes: async p => {
+      await p.eval(`document.getElementById('voir').click()`);
+      const f = [await p.verif(vrai(`document.getElementById('mdp').type == 'text' && ${txt('#voir')} == 'Cacher'`, '« Afficher » montre ce qu’on tape'))];
+      await p.eval(`document.getElementById('voir').click()`);
+      f.push(await p.verif(vrai(`document.getElementById('mdp').type == 'password'`, '« Cacher » le cache de nouveau')));
+      return f;
+    } },
+  { nom: 'connexion (nuit)', url: '/connexion.html', theme: 'nuit', capture: 'connexion-nuit.png' },
   { nom: 'panneau', url: '/panneau/', verifs: [remplis(['#panneau'])] },
   { nom: 'urgence', url: '/urgence/', verifs: [vrai(`document.querySelectorAll('#urgences a').length > 0`, 'des raccourcis d’urgence')] },
   { nom: 'messages', url: '/messages/', verifs: [vrai(`document.querySelectorAll('#fil .msg').length === 2`, '2 messages'), remplis(['#fil .date'])] },
@@ -472,6 +493,8 @@ const PAGES = [
       await p.eval(`${b}.click()`);
       return [await p.verif(vrai(`${b}.classList.contains('confirmer')`, 'supprimer un canal : 1er toucher arme'))];
     } },
+  { nom: 'mesh canaux (MeshCore)', url: '/parametres/mesh/canaux.html', scenario: { reseau: 'meshcore' }, attente: 1800,
+    verifs: [vrai(`(() => { const l = [...document.querySelectorAll('#contenu .ligne-m')].map(x => x.querySelector('.infos').textContent); return l.length == 4 && /^Public/.test(l[0]) && /^Privé/.test(l[1]) && /^Ouvert/.test(l[2]) && /^Public/.test(l[3]); })()`, 'MeshCore : public ou privé d’après la clé (le doublon du canal public reste « Public »), « #canal » ouvert')] },
   { nom: 'mesh configuration (écriture longue)', url: '/parametres/mesh/config.html', capture: 'mesh-config.png', scenario: { delaiEcriture: 9500 }, attente: 1500,
     verifs: [remplis(['#contenu .section-config summary b'])],
     gestes: async p => {

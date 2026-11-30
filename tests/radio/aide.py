@@ -77,7 +77,7 @@ class FauxMeshCore:
             'send_appstart': lambda: Ev(EventType.SELF_INFO, dict(faux.self_info)),
             'export_private_key': lambda: Ev(EventType.PRIVATE_KEY, {'private_key': bytes(range(64))}),
             'send_device_query': lambda: Ev(EventType.DEVICE_INFO, {'max_channels': 2, 'ver': 'v1.11'}),
-            'get_channel': lambda i: Ev(EventType.CHANNEL_INFO, {'channel_name': 'Public' if i == 0 else '',
+            'get_channel': lambda i: Ev(EventType.CHANNEL_INFO, {'channel_idx': i, 'channel_name': 'Public' if i == 0 else '',
                                                                   'channel_secret': bytes([i + 1] * 16), 'channel_hash': i}),
             'get_contacts': lambda: Ev(EventType.CONTACTS, {'k1': {'public_key': 'cd' * 32, 'adv_name': 'Ami'}}),
             'get_bat': lambda: Ev(EventType.BATTERY, {'level': 4000}),

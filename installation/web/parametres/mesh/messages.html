@@ -30,7 +30,7 @@
   <div class="lignes" id="journal"></div>
   <div class="complet-seul">
     <h2 class="avec-aide"><span data-en="History">Historique</span><button class="aide-bouton" type="button" data-aide="aide-histo">?</button></h2>
-    <p class="aide" id="aide-histo" hidden data-en="Every text message heard or sent by the station, kept as long as set in Settings > Mesh (90 days at first). Search by word or by radio.">Tous les messages texte entendus ou envoyés par la station, gardés aussi longtemps que réglé dans Paramètres > Mesh (90 jours au départ). Cherchez par mot ou par radio.</p>
+    <p class="aide" id="aide-histo" hidden data-en="Every text message heard or sent by the station, kept as long as set in Settings › Radio (90 days at first). Search by word or by radio.">Tous les messages texte entendus ou envoyés par la station, gardés aussi longtemps que réglé dans Paramètres › Radio (90 jours au départ). Cherchez par mot ou par radio.</p>
     <form class="form" id="form-histo"><div class="deux"><input class="champ" id="h-mot" placeholder="Mot ou radio" data-en-ph="Word or radio" autocomplete="off">
       <select class="champ" id="h-duree"><option value="1">24 h</option><option value="7" selected>7 jours</option><option value="30">30 jours</option><option value="365">tout</option></select></div>
       <button class="bouton secondaire" data-en="Search">Chercher</button></form>
@@ -93,6 +93,7 @@ function afficherJournal() {
   });
   var liste = j.filter(function (m) { return filtre === 'tout' || (filtre === 'direct' ? m.direct : !m.direct && 'c' + (m.canal || 0) === filtre); });
   var zone = $('journal'); zone.innerHTML = '';
+  document.querySelector('.haut-liste').hidden = !liste.length;
   if (!liste.length) { zone.appendChild(el('p', 'rien', T('Aucun message radio pour l’instant.', 'No radio message yet.'))); return; }
   // Expediteurs masques : une seule ligne par personne (a la place de son message le plus recent), qu'on peut deplier
   var masques = {}, compte = {}, places = {};

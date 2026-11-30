@@ -37,7 +37,7 @@ function choixRadio(z, filtreFn, rappel) {
 function page() {
   var z = $('contenu'); z.innerHTML = '';
   if (!(station.mesh || {}).distance) {
-    z.appendChild(el('p', 'rien', T('L’administration à distance est désactivée. Elle s’allume dans Paramètres > Radio > Mesh.', 'Remote administration is turned off. Turn it on in Settings > Radio > Mesh.')));
+    z.appendChild(el('p', 'rien', T('L’administration à distance est désactivée. Elle s’allume dans Paramètres › Radio › Administration à distance.', 'Remote administration is turned off. Turn it on in Settings › Radio › Remote administration.')));
     var a = el('a', 'lien', T('Ouvrir les Paramètres →', 'Open Settings →')); a.href = '/parametres/#radio'; z.appendChild(a);
     return;
   }

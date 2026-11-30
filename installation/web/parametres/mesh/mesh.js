@@ -56,7 +56,7 @@ function entete(page, titreFr, titreEn) {
   z.appendChild(el('h1', '', T(titreFr, titreEn)));
   var r = el('p', 'reseau', '…'); r.id = 'reseau'; z.appendChild(r);
   appliquerMode(MODE);
-  document.title = T(titreFr, titreEn) + ' · Radio';
+  document.title = accueil ? T(titreFr, titreEn) : T(titreFr, titreEn) + ' · Radio';
 }
 
 // ----- Briques de la presentation (29/11/2026, meme langage que les Parametres) : des groupes de lignes avec une

@@ -90,8 +90,6 @@ function afficher() {
   majLigne('l-canaux', { badge: (d.canaux || []).length });
   majLigne('l-nom', { valeur: station.etat.nom || moi.nom || '' });
   majLigne('l-portee', { sous: porteeEnMots() || T('Lu quand la radio est branchée', 'Read when the radio is plugged in') });
-  var der = (o.sauvegardes || {})[reseauActuel()];
-  majLigne('l-sauvegardes', { sous: der ? T('Dernière le ', 'Last on ') + dateCourte(der) : T('Remettre la radio comme avant', 'Put the radio back as it was') });
   document.querySelectorAll('.meshtastic-seul').forEach(function (x) { x.hidden = reseauActuel() !== 'meshtastic'; });
   // Mise a jour du logiciel de la radio de la station : proposee seulement quand une version plus recente est gardee
   var neuve = ((o.versions || {})[reseauActuel()] || [])[0];
@@ -100,7 +98,14 @@ function afficher() {
   boutonsOutil();
 }
 $('b-maj-station').onclick = function () { lancerOutil('installer', JSON.stringify({ radio: 'station' })); };
-function charger() { return chargerStation().then(afficher).catch(function () {}); }
+// La derniere sauvegarde du reseau en service (la liste de la page Sauvegardes)
+function derniereSauvegarde() {
+  return api('/mesh/sauvegardes').then(function (r) {
+    var l = (r.sauvegardes || []).filter(function (s) { return s.reseau === reseauActuel(); });
+    majLigne('l-sauvegardes', { sous: l.length ? T('Dernière le ', 'Last on ') + dateCourte(l[0].heure) : T('Remettre la radio comme avant', 'Put the radio back as it was') });
+  }).catch(function () {});
+}
+function charger() { return chargerStation().then(afficher).then(derniereSauvegarde).catch(function () {}); }
 charger();
 setInterval(charger, 15000);
 </script>

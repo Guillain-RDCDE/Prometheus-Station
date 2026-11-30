@@ -166,6 +166,35 @@ addEventListener('pageshow', function (e) { if (e.persisted) document.querySelec
   .vue:not(#vue-accueil) .ligne .valeur.alerte { color: var(--orange); }
   .interrupteur:checked { background: var(--vert); }
   .puce.choisie, .epingle.oui { color: var(--sur-accent); }
+
+  /* ===== Page Radio (refonte du 30/11/2026) : cartes a bandeau comme l'accueil, choix en selecteurs segmentes ===== */
+  /* Une page de reglages se lit de haut en bas : une seule colonne, meme sur grand ecran (l'accueil garde ses 2 colonnes) */
+  .sections.reglages-radio { display: block; }
+  #vue-radio { max-width: 680px; margin: 0 auto; }
+  .reglages-radio .ligne.colonne { flex-direction: column; align-items: stretch; gap: 10px; cursor: default; }
+  .reglages-radio .ligne.colonne .nom { flex: none; }
+  /* La phrase sous un interrupteur : en entier, en gris normal (elle heritait du style gras et coupe des valeurs) */
+  #vue-radio .ligne .nom .sous.valeur { display: block; white-space: normal; overflow: visible; max-width: none; font-size: .86rem; font-weight: 400; color: var(--gris); padding: 0; background: none; margin-top: 1px; line-height: 1.35; }
+  .reglages-radio a.ligne { color: inherit; }
+  .reglages-radio .titre-aide { display: inline-flex; align-items: center; gap: 8px; }
+  .reglages-radio .aide.seule p { margin: 12px 16px 0; }
+  .reglages-radio textarea.champ { margin: 0; resize: vertical; }
+  .reglages-radio .ligne.colonne .bouton { margin-top: 2px; }
+  .reglages-radio .note { margin: 0 2px; }
+  /* Selecteur segmente : un rail gris clair, le choix en carte blanche dans la couleur de la famille */
+  .segment { display: flex; flex-wrap: nowrap; gap: 2px; padding: 3px; border-radius: 11px; background: var(--fond); border: 1px solid var(--trait); overflow-x: auto; scrollbar-width: none; }
+  .segment::-webkit-scrollbar { display: none; }
+  .segment .puce { flex: 1 0 auto; border: 0; background: none; border-radius: 8px; padding: 8px 12px; font-size: .9rem; font-weight: 600; color: var(--gris); white-space: nowrap; }
+  .segment .puce:hover { color: var(--encre); }
+  .segment .puce.choisie { background: var(--carte); color: var(--f, var(--accent)); box-shadow: 0 1px 2px rgba(15,23,32,.12), 0 0 0 1px var(--trait); }
+  /* Les cases a inserer dans le message de la balise : de petites etiquettes, pas des choix */
+  .reglages-radio .cases { gap: 6px; }
+  .reglages-radio .cases .puce { font-size: .84rem; font-weight: 600; padding: 6px 11px; border-radius: 8px; background: var(--fond); color: var(--f, var(--accent)); border: 1px solid var(--trait); }
+  /* Etat de la radio : un point de couleur devant le mot */
+  .etat-radio::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--pale); margin-right: 7px; vertical-align: 1px; }
+  .etat-radio.bien { color: var(--vert) !important; } .etat-radio.bien::before { background: var(--vert); }
+  .etat-radio.alerte { color: var(--rouge-urgence) !important; } .etat-radio.alerte::before { background: var(--rouge-urgence); }
+  .etat-radio.attente::before { background: var(--orange); }
   .entete button { font-weight: 600; }
 
   /* En-tete */
@@ -473,60 +502,74 @@ addEventListener('pageshow', function (e) { if (e.persisted) document.querySelec
 
 <!-- ===== Radio Meshtastic ===== -->
 <section class="vue" id="vue-radio" hidden>
+  <!-- Refonte du 30/11/2026 : comme l'accueil des Parametres, des cartes par theme avec leur titre dans un bandeau,
+       les choix en selecteurs segmentes DANS la carte (plus de titres gris flottants ni de pastilles pleines).
+       Tous les identifiants sont gardes : le code qui remplit la page n'a pas change. -->
   <div class="entete"><button data-retour data-en="‹ Settings">‹ Paramètres</button></div>
   <h1 class="avec-aide-titre"><span data-en="Radio">Radio</span><button class="aide-bouton" aria-controls="aide-radio" aria-expanded="false" aria-label="Explication" data-en-aria="Explanation">?</button></h1>
   <div class="aide seule" id="aide-radio"><div><p data-en="Links the message board to the Meshtastic radio plugged into the station: a message written here can also leave by radio, up to several kilometers, and what the radios send appears on the board. The radio carries little: short messages only, a few per minute.">Relie le tableau des messages à la radio Meshtastic branchée sur la station : un message écrit ici peut aussi partir par radio, jusqu’à plusieurs kilomètres, et ce qu’envoient les radios s’affiche sur le tableau. La radio transporte peu : des messages courts seulement, quelques-uns par minute.</p></div></div>
-  <div class="groupe">
-    <div class="ligne"><label class="nom" for="radio-active" data-en="Turned on">Activée</label><input type="checkbox" class="interrupteur" id="radio-active"></div>
-    <div class="ligne"><span class="nom" data-en="Radio">Radio</span><span class="valeur" id="radio-etat">…</span></div>
-    <div class="ligne"><span class="nom" data-en="Messages waiting to leave">Messages en attente d’envoi</span><span class="valeur" id="radio-attente">…</span></div>
+  <div class="sections reglages-radio">
+  <div class="section famille-station">
+    <h2 data-en="The station's radio">La radio de la station</h2>
+    <div class="groupe">
+      <div class="ligne"><span class="icone"><svg viewBox="0 0 24 24"><circle cx="12" cy="11" r="2"/><path d="M8.5 7.5a5 5 0 0 0 0 7M15.5 7.5a5 5 0 0 1 0 7M12 13v8"/></svg></span><span class="nom"><span id="radio-etat">…</span><span class="sous etat-radio" id="radio-statut"></span></span><input type="checkbox" class="interrupteur" id="radio-active" aria-label="Radio activée" data-en-aria="Radio turned on"></div>
+      <div class="ligne"><span class="nom" data-en="Messages waiting to leave">Messages en attente d’envoi</span><span class="valeur" id="radio-attente">…</span></div>
+      <a class="ligne" href="/parametres/mesh/"><span class="icone"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span class="nom"><span data-en="Open the radio">Ouvrir la radio</span><span class="sous" data-en="Messages, radios around, channels, name, range">Messages, radios autour, canaux, nom, portée</span></span><span class="chevron">›</span></a>
+      <a class="ligne" href="/messages/?depuis=parametres"><span class="icone"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/></svg></span><span class="nom"><span data-en="Open the message board">Ouvrir le tableau des messages</span><span class="sous" data-en="What visitors write, and what arrives by radio">Ce qu’écrivent les visiteurs, et ce qui arrive par radio</span></span><span class="chevron">›</span></a>
+    </div>
   </div>
-  <h2 data-en="Who can send by radio">Qui peut envoyer par radio</h2>
-  <div class="puces" id="radio-qui"></div>
-  <h2 data-en="One radio message per phone every">Un message radio par téléphone toutes les</h2>
-  <div class="puces" id="radio-delai"></div>
-  <h2 data-en="Show received radio messages on the station's screen">Afficher sur l’écran de la station les messages reçus par radio</h2>
-  <div class="puces" id="radio-ecran"></div>
-  <div class="groupe" style="margin-top:14px">
-    <a class="ligne" href="/parametres/mesh/"><span class="nom"><span data-en="Open the radio">Ouvrir la radio</span><span class="sous valeur" data-en="Messages, radios around, channels, name, range" style="max-width:none">Messages, radios autour, canaux, nom, portée</span></span><span class="chevron">›</span></a>
-    <a class="ligne" href="/messages/?depuis=parametres"><span class="nom" data-en="Open the message board">Ouvrir le tableau des messages</span><span class="chevron">›</span></a>
+  <div class="section famille-station">
+    <h2 data-en="Sending from the message board">Envoi depuis le tableau des messages</h2>
+    <div class="groupe">
+      <div class="ligne colonne"><span class="nom"><span data-en="Who can send by radio">Qui peut envoyer par radio</span></span><div class="puces segment" id="radio-qui" role="group" aria-label="Qui peut envoyer par radio"></div></div>
+      <div class="ligne colonne"><span class="nom"><span data-en="One radio message per phone every">Un message radio par téléphone toutes les</span><span class="sous" data-en="So that nobody takes the radio over">Pour que personne n’occupe la radio à lui seul</span></span><div class="puces segment" id="radio-delai" role="group" aria-label="Un message radio par téléphone toutes les"></div></div>
+    </div>
   </div>
-  <!-- Section Mesh (plan Mesh, 19/10/2026) : ses reglages ; tout desactive au depart -->
-  <h2 class="avec-aide"><span data-en="Radio: history kept">Radio : historique gardé</span><button class="aide-bouton" aria-controls="aide-mesh-histo" aria-expanded="false" aria-label="Explication" data-en-aria="Explanation">?</button></h2>
-  <div class="aide" id="aide-mesh-histo"><div><p data-en="The station notes every packet its radio hears, and its measurements every minute, for the Statistics and the Technical log. Older entries are deleted automatically.">La station note chaque paquet que sa radio entend, et ses mesures chaque minute, pour les Statistiques et le Journal technique. Les plus anciens sont effacés tout seuls.</p></div></div>
-  <div class="puces" id="mesh-histo"></div>
-  <div class="groupe" style="margin-top:14px">
-    <div class="ligne"><label class="nom" for="mesh-avance"><span data-en="Advanced mode">Mode avancé</span><span class="sous valeur" data-en="Every setting, statistics, workshop, technical details" style="max-width:none">Tous les réglages, statistiques, atelier, détails techniques</span></label><button class="aide-bouton" aria-controls="aide-mesh-avance" aria-expanded="false" aria-label="Explication" data-en-aria="Explanation">?</button><input type="checkbox" class="interrupteur" id="mesh-avance"></div>
-    <div class="aide" id="aide-mesh-avance"><div><p data-en="The radio pages show the essentials, without jargon. Advanced mode adds every setting of the radio with its technical name, its modules, statistics, the workshop, remote administration and the technical log.">Les pages de la radio montrent l’essentiel, sans jargon. Le mode avancé ajoute chaque réglage de la radio avec son nom technique, ses modules, les statistiques, l’atelier, l’administration à distance et le journal technique.</p></div></div>
-    <div class="ligne"><label class="nom" for="mesh-distance"><span data-en="Remote administration">Administration à distance</span><span class="sous valeur" data-en="Configure other radios over the network" style="max-width:none">Régler d’autres radios par le réseau</span></label><button class="aide-bouton" aria-controls="aide-mesh-distance" aria-expanded="false" aria-label="Explication" data-en-aria="Explanation">?</button><input type="checkbox" class="interrupteur" id="mesh-distance"></div>
-    <div class="aide" id="aide-mesh-distance"><div><p data-en="From the radio's pages (advanced mode), read and change the settings of another radio, or log in to a MeshCore repeater. That radio must have given the station the right to do so (its admin key or password).">Depuis les pages de la radio (mode avancé), lire et changer les réglages d’une autre radio, ou se connecter à un répéteur MeshCore. Il faut que cette radio en ait donné le droit à la station (sa clé admin ou son mot de passe).</p></div></div>
-    <div class="ligne"><label class="nom" for="mesh-toutes"><span data-en="Software of every board">Logiciels de toutes les cartes</span><span class="sous valeur" data-en="About 1 GB per version" style="max-width:none">Environ 1 Go par version</span></label><button class="aide-bouton" aria-controls="aide-mesh-toutes" aria-expanded="false" aria-label="Explication" data-en-aria="Explanation">?</button><input type="checkbox" class="interrupteur" id="mesh-toutes"></div>
-    <div class="aide" id="aide-mesh-toutes"><div><p data-en="With internet, the station keeps the Meshtastic and MeshCore software of every known board, not only those it follows. Then any radio brought by a neighbour can be installed without internet.">Avec internet, la station garde les logiciels Meshtastic et MeshCore de toutes les cartes connues, pas seulement celles qu’elle suit. N’importe quelle radio apportée par un voisin pourra alors être installée sans internet.</p></div></div>
-    <div class="ligne"><label class="nom" for="mesh-trajet"><span data-en="Route of messages">Trajet des messages</span><span class="sous valeur" data-en="Which relays a MeshCore message went through" style="max-width:none">Par quels relais un message MeshCore est passé</span></label><button class="aide-bouton" aria-controls="aide-mesh-trajet" aria-expanded="false" aria-label="Explication" data-en-aria="Explanation">?</button><input type="checkbox" class="interrupteur" id="mesh-trajet"></div>
-    <div class="aide" id="aide-mesh-trajet"><div><p data-en="In Radio › Messages, a « + route » button shows the relays a message went through, on a map with the distances. With internet, the station downloads the public list of MeshCore relays (about 60 MB a week) and a map background (Natural Earth, about 110 MB once), then both work offline.">Dans Radio › Messages, un bouton « + trajet » montre les relais par lesquels un message est passé, sur une carte avec les distances. Avec internet, la station télécharge la liste publique des relais MeshCore (environ 60 Mo par semaine) et un fond de carte (Natural Earth, environ 110 Mo une seule fois), puis tout marche sans internet.</p></div></div>
-    <div class="ligne"><label class="nom" for="mesh-couleurs"><span data-en="A colour per sender">Une couleur par expéditeur</span><span class="sous valeur" data-en="A small dot in front of each name" style="max-width:none">Une petite pastille devant chaque nom</span></label><button class="aide-bouton" aria-controls="aide-mesh-couleurs" aria-expanded="false" aria-label="Explication" data-en-aria="Explanation">?</button><input type="checkbox" class="interrupteur" id="mesh-couleurs"></div>
-    <div class="aide" id="aide-mesh-couleurs"><div><p data-en="In Radio › Messages, each sender gets a coloured dot, always the same one. You see at a glance who is writing, and who sends many messages in a row.">Dans Radio › Messages, chaque expéditeur a une pastille de couleur, toujours la même. On voit d’un coup d’œil qui écrit, et qui envoie beaucoup de messages à la suite.</p></div></div>
-    <div class="ligne"><label class="nom" for="mesh-attenuer"><span data-en="Grey out talk between others">Griser les échanges entre autres</span><span class="sous valeur" data-en="Messages that start with @[someone]" style="max-width:none">Les messages qui commencent par @[quelqu’un]</span></label><button class="aide-bouton" aria-controls="aide-mesh-attenuer" aria-expanded="false" aria-label="Explication" data-en-aria="Explanation">?</button><input type="checkbox" class="interrupteur" id="mesh-attenuer"></div>
-    <div class="aide" id="aide-mesh-attenuer"><div><p data-en="On a channel, people answer each other in public with « @[Nickname] ». In Radio › Messages, these messages meant for someone else are shown smaller and in grey; those meant for the station stay normal.">Sur un canal, les gens se répondent en public avec « @[Pseudo] ». Dans Radio › Messages, ces messages destinés à quelqu’un d’autre sont affichés plus petits et en gris ; ceux destinés à la station restent normaux.</p></div></div>
-    <div class="ligne"><label class="nom" for="mesh-masquer"><span data-en="Hide senders">Masquer des expéditeurs</span><span class="sous valeur" id="val-masques" style="max-width:none"></span></label><button class="aide-bouton" aria-controls="aide-mesh-masquer" aria-expanded="false" aria-label="Explication" data-en-aria="Explanation">?</button><input type="checkbox" class="interrupteur" id="mesh-masquer"></div>
-    <div class="aide" id="aide-mesh-masquer"><div><p data-en="In Radio › Messages, a « Hide » button folds all the messages of a person into a single line, which can be opened again. Nothing is deleted, and « Unhide » brings them back.">Dans Radio › Messages, un bouton « Masquer » replie tous les messages d’une personne en une seule ligne, qu’on peut rouvrir. Rien n’est effacé, et « Ne plus masquer » les fait revenir.</p></div></div>
+  <div class="section famille-station">
+    <h2 data-en="Reading the messages">Lecture des messages</h2>
+    <div class="groupe">
+      <div class="ligne"><label class="nom" for="mesh-couleurs"><span data-en="A colour per sender">Une couleur par expéditeur</span><span class="sous valeur" data-en="A small dot in front of each name" style="max-width:none">Une petite pastille devant chaque nom</span></label><button class="aide-bouton" aria-controls="aide-mesh-couleurs" aria-expanded="false" aria-label="Explication" data-en-aria="Explanation">?</button><input type="checkbox" class="interrupteur" id="mesh-couleurs"></div>
+      <div class="aide" id="aide-mesh-couleurs"><div><p data-en="In Radio › Messages, each sender gets a coloured dot, always the same one. You see at a glance who is writing, and who sends many messages in a row.">Dans Radio › Messages, chaque expéditeur a une pastille de couleur, toujours la même. On voit d’un coup d’œil qui écrit, et qui envoie beaucoup de messages à la suite.</p></div></div>
+      <div class="ligne"><label class="nom" for="mesh-attenuer"><span data-en="Grey out talk between others">Griser les échanges entre autres</span><span class="sous valeur" data-en="Messages that start with @[someone]" style="max-width:none">Les messages qui commencent par @[quelqu’un]</span></label><button class="aide-bouton" aria-controls="aide-mesh-attenuer" aria-expanded="false" aria-label="Explication" data-en-aria="Explanation">?</button><input type="checkbox" class="interrupteur" id="mesh-attenuer"></div>
+      <div class="aide" id="aide-mesh-attenuer"><div><p data-en="On a channel, people answer each other in public with « @[Nickname] ». In Radio › Messages, these messages meant for someone else are shown smaller and in grey; those meant for the station stay normal.">Sur un canal, les gens se répondent en public avec « @[Pseudo] ». Dans Radio › Messages, ces messages destinés à quelqu’un d’autre sont affichés plus petits et en gris ; ceux destinés à la station restent normaux.</p></div></div>
+      <div class="ligne"><label class="nom" for="mesh-masquer"><span data-en="Hide senders">Masquer des expéditeurs</span><span class="sous valeur" id="val-masques" style="max-width:none"></span></label><button class="aide-bouton" aria-controls="aide-mesh-masquer" aria-expanded="false" aria-label="Explication" data-en-aria="Explanation">?</button><input type="checkbox" class="interrupteur" id="mesh-masquer"></div>
+      <div class="aide" id="aide-mesh-masquer"><div><p data-en="In Radio › Messages, a « Hide » button folds all the messages of a person into a single line, which can be opened again. Nothing is deleted, and « Unhide » brings them back.">Dans Radio › Messages, un bouton « Masquer » replie tous les messages d’une personne en une seule ligne, qu’on peut rouvrir. Rien n’est effacé, et « Ne plus masquer » les fait revenir.</p></div></div>
+      <div class="ligne"><label class="nom" for="mesh-trajet"><span data-en="Route of messages">Trajet des messages</span><span class="sous valeur" data-en="Which relays a MeshCore message went through" style="max-width:none">Par quels relais un message MeshCore est passé</span></label><button class="aide-bouton" aria-controls="aide-mesh-trajet" aria-expanded="false" aria-label="Explication" data-en-aria="Explanation">?</button><input type="checkbox" class="interrupteur" id="mesh-trajet"></div>
+      <div class="aide" id="aide-mesh-trajet"><div><p data-en="In Radio › Messages, a « + route » button shows the relays a message went through, on a map with the distances. With internet, the station downloads the public list of MeshCore relays (about 60 MB a week) and a map background (Natural Earth, about 110 MB once), then both work offline.">Dans Radio › Messages, un bouton « + trajet » montre les relais par lesquels un message est passé, sur une carte avec les distances. Avec internet, la station télécharge la liste publique des relais MeshCore (environ 60 Mo par semaine) et un fond de carte (Natural Earth, environ 110 Mo une seule fois), puis tout marche sans internet.</p></div></div>
+      <div class="ligne colonne"><span class="nom"><span data-en="Show received messages on the station's screen">Afficher les messages reçus sur l’écran de la station</span><span class="sous" data-en="How long each message stays shown">Combien de temps chaque message reste affiché</span></span><div class="puces segment" id="radio-ecran" role="group" aria-label="Afficher les messages reçus sur l’écran de la station"></div></div>
+    </div>
   </div>
   <!-- Balise : un message tout fait envoye seul par radio (desactivee au depart ; au depart seulement en urgence) -->
-  <h2 class="avec-aide"><span data-en="Beacon">Balise</span><button class="aide-bouton" aria-controls="aide-balise" aria-expanded="false" aria-label="Explication" data-en-aria="Explanation">?</button></h2>
-  <div class="aide seule" id="aide-balise"><div><p data-en="Every few hours the station sends this message by radio by itself, so that people with a radio learn that it exists and where it is. Its position becomes public: radios that relay to the internet may put it on online maps.">Toutes les quelques heures, la station envoie seule ce message par radio, pour que ceux qui ont une radio apprennent qu’elle existe et où elle est. Sa position devient publique : des radios reliées à internet peuvent la mettre sur des cartes en ligne.</p></div></div>
-  <div class="groupe">
-    <div class="ligne"><label class="nom" for="balise-active" data-en="Turned on">Activée</label><input type="checkbox" class="interrupteur" id="balise-active"></div>
-    <div class="ligne"><label class="nom" for="balise-urgence"><span data-en="Only when the Emergency page is on">Seulement quand la page Urgence est allumée</span><span class="sous valeur" data-en="It stops by itself when the crisis is over" style="max-width:none">Elle s’arrête seule quand la crise est passée</span></label><input type="checkbox" class="interrupteur" id="balise-urgence"></div>
+  <div class="section famille-station">
+    <h2 class="avec-aide"><span data-en="Beacon">Balise</span><button class="aide-bouton" aria-controls="aide-balise" aria-expanded="false" aria-label="Explication" data-en-aria="Explanation">?</button></h2>
+    <div class="aide seule" id="aide-balise"><div><p data-en="Every few hours the station sends this message by radio by itself, so that people with a radio learn that it exists and where it is. Its position becomes public: radios that relay to the internet may put it on online maps.">Toutes les quelques heures, la station envoie seule ce message par radio, pour que ceux qui ont une radio apprennent qu’elle existe et où elle est. Sa position devient publique : des radios reliées à internet peuvent la mettre sur des cartes en ligne.</p></div></div>
+    <div class="groupe">
+      <div class="ligne"><label class="nom" for="balise-active"><span data-en="Turned on">Activée</span><span class="sous" data-en="A ready-made message, sent by itself every few hours">Un message tout fait, envoyé seul toutes les quelques heures</span></label><input type="checkbox" class="interrupteur" id="balise-active"></div>
+      <div class="ligne"><label class="nom" for="balise-urgence"><span data-en="Only when the Emergency page is on">Seulement quand la page Urgence est allumée</span><span class="sous valeur" data-en="It stops by itself when the crisis is over" style="max-width:none">Elle s’arrête seule quand la crise est passée</span></label><input type="checkbox" class="interrupteur" id="balise-urgence"></div>
+      <div class="ligne colonne"><label class="nom" for="balise-texte" data-en="Message">Message</label>
+        <textarea class="champ" id="balise-texte" rows="3" maxlength="200"></textarea>
+        <div class="puces cases" id="balise-cases"></div>
+        <p class="note" id="balise-apercu"></p>
+        <button class="bouton" id="balise-enregistrer" disabled data-en="Save the message">Enregistrer le message</button>
+      </div>
+      <div class="ligne colonne"><span class="nom"><span data-en="Sent every">Envoyée toutes les</span></span><div class="puces segment" id="balise-heures" role="group" aria-label="Envoyée toutes les"></div></div>
+      <div class="ligne colonne"><span class="nom"><span data-en="On channel">Sur le canal</span></span><div class="puces segment" id="balise-canal" role="group" aria-label="Sur le canal"></div></div>
+    </div>
   </div>
-  <h2 data-en="Message">Message</h2>
-  <textarea class="champ" id="balise-texte" rows="3" maxlength="200"></textarea>
-  <div class="puces" id="balise-cases"></div>
-  <p class="note" id="balise-apercu"></p>
-  <button class="bouton" id="balise-enregistrer" disabled data-en="Save the message">Enregistrer le message</button>
-  <h2 data-en="Sent every">Envoyée toutes les</h2>
-  <div class="puces" id="balise-heures"></div>
-  <h2 data-en="On channel">Sur le canal</h2>
-  <div class="puces" id="balise-canal"></div>
+  <div class="section famille-systeme">
+    <h2 data-en="Advanced">Avancé</h2>
+    <div class="groupe">
+      <div class="ligne"><label class="nom" for="mesh-avance"><span data-en="Advanced mode">Mode avancé</span><span class="sous valeur" data-en="Every setting, statistics, workshop, technical details" style="max-width:none">Tous les réglages, statistiques, atelier, détails techniques</span></label><button class="aide-bouton" aria-controls="aide-mesh-avance" aria-expanded="false" aria-label="Explication" data-en-aria="Explanation">?</button><input type="checkbox" class="interrupteur" id="mesh-avance"></div>
+      <div class="aide" id="aide-mesh-avance"><div><p data-en="The radio pages show the essentials, without jargon. Advanced mode adds every setting of the radio with its technical name, its modules, statistics, the workshop, remote administration and the technical log.">Les pages de la radio montrent l’essentiel, sans jargon. Le mode avancé ajoute chaque réglage de la radio avec son nom technique, ses modules, les statistiques, l’atelier, l’administration à distance et le journal technique.</p></div></div>
+      <div class="ligne"><label class="nom" for="mesh-distance"><span data-en="Remote administration">Administration à distance</span><span class="sous valeur" data-en="Configure other radios over the network" style="max-width:none">Régler d’autres radios par le réseau</span></label><button class="aide-bouton" aria-controls="aide-mesh-distance" aria-expanded="false" aria-label="Explication" data-en-aria="Explanation">?</button><input type="checkbox" class="interrupteur" id="mesh-distance"></div>
+      <div class="aide" id="aide-mesh-distance"><div><p data-en="From the radio's pages (advanced mode), read and change the settings of another radio, or log in to a MeshCore repeater. That radio must have given the station the right to do so (its admin key or password).">Depuis les pages de la radio (mode avancé), lire et changer les réglages d’une autre radio, ou se connecter à un répéteur MeshCore. Il faut que cette radio en ait donné le droit à la station (sa clé admin ou son mot de passe).</p></div></div>
+      <div class="ligne"><label class="nom" for="mesh-toutes"><span data-en="Software of every board">Logiciels de toutes les cartes</span><span class="sous valeur" data-en="About 1 GB per version" style="max-width:none">Environ 1 Go par version</span></label><button class="aide-bouton" aria-controls="aide-mesh-toutes" aria-expanded="false" aria-label="Explication" data-en-aria="Explanation">?</button><input type="checkbox" class="interrupteur" id="mesh-toutes"></div>
+      <div class="aide" id="aide-mesh-toutes"><div><p data-en="With internet, the station keeps the Meshtastic and MeshCore software of every known board, not only those it follows. Then any radio brought by a neighbour can be installed without internet.">Avec internet, la station garde les logiciels Meshtastic et MeshCore de toutes les cartes connues, pas seulement celles qu’elle suit. N’importe quelle radio apportée par un voisin pourra alors être installée sans internet.</p></div></div>
+      <div class="ligne colonne"><span class="nom"><span class="titre-aide"><span data-en="History kept">Historique gardé</span><button class="aide-bouton" aria-controls="aide-mesh-histo" aria-expanded="false" aria-label="Explication" data-en-aria="Explanation">?</button></span><span class="sous" data-en="Every packet heard, for the statistics">Chaque paquet entendu, pour les statistiques</span></span><div class="puces segment" id="mesh-histo" role="group" aria-label="Historique gardé"></div></div>
+      <div class="aide" id="aide-mesh-histo"><div><p data-en="The station notes every packet its radio hears, and its measurements every minute, for the Statistics and the Technical log. Older entries are deleted automatically.">La station note chaque paquet que sa radio entend, et ses mesures chaque minute, pour les Statistiques et le Journal technique. Les plus anciens sont effacés tout seuls.</p></div></div>
+    </div>
+  </div>
+  </div>
 </section>
 
 <!-- ===== Effacer les ecrits des visiteurs ===== -->
@@ -1343,7 +1386,10 @@ function etatRadio() {
     var maj = d.maj && !alerte;
     $('val-radio').textContent = maj ? T('Mise à jour disponible', 'Update available') : txt;
     $('val-radio').className = 'valeur' + (alerte || maj ? ' alerte' : '');
-    $('radio-etat').textContent = d.active ? txt : '—'; $('radio-etat').className = 'valeur' + (alerte ? ' alerte' : er.genre === 'bien' ? ' bien' : '');
+    // Le nom de la radio en titre, son etat dessous avec un point de couleur (vert : en marche ; rouge : a regarder)
+    $('radio-etat').textContent = d.active ? (d.nom || T('Radio', 'Radio')) : T('Radio désactivée', 'Radio turned off');
+    $('radio-statut').textContent = d.active ? er.court + (er.genre === 'bien' ? '' : ' · ' + er.detail) : T('Activez-la pour envoyer et recevoir par radio', 'Turn it on to send and receive by radio');
+    $('radio-statut').className = 'sous etat-radio ' + (d.active ? er.genre : 'eteinte');
     $('radio-attente').textContent = d.attente;
     tuileRadio(d);
   }).catch(function () {});

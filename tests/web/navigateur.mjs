@@ -368,11 +368,18 @@ const PAGES = [
   { nom: 'parametres session expirée', url: '/parametres/', scenario: { sessionExpiree: true }, attente: 2500, erreursPermises: [/status of 401/], sansTexte: true,
     verifs: [vrai(`location.pathname === '/connexion.html' && new URLSearchParams(location.search).get('retour') === '/parametres/'`, 'retour à la connexion avec l’adresse de retour')] },
   { nom: 'parametres radio : options des messages', url: '/parametres/#radio', capture: 'parametres-radio.png', attente: 2000,
-    verifs: [vrai(`document.getElementById('mesh-couleurs').checked && document.getElementById('mesh-attenuer').checked && document.getElementById('mesh-masquer').checked && /1 expéditeur masqué/.test(${txt('#val-masques')})`, 'les 3 options des messages, et le nombre d’expéditeurs masqués')],
+    verifs: [vrai(`document.querySelectorAll('#vue-radio .section').length == 5 && !document.querySelector('#vue-radio > h2') && !document.querySelector('#vue-radio > .puces') && document.querySelectorAll('#vue-radio .segment').length == 6`, 'refonte : 5 cartes à bandeau, aucun titre ni choix hors carte, 6 sélecteurs segmentés'),
+      vrai(`/Prometheus 7a3c/.test(${txt('#radio-etat')}) && document.getElementById('radio-statut').classList.contains('bien') && /En marche/.test(${txt('#radio-statut')})`, 'la radio : son nom en titre, « En marche » en vert dessous'),
+      vrai(`document.querySelector('#radio-qui .choisie') && document.querySelector('#balise-heures .choisie') && document.querySelector('#mesh-histo .choisie')`, 'chaque sélecteur montre le choix en service'),
+      vrai(`[...document.querySelectorAll('#vue-radio .sous.valeur')].every(x => getComputedStyle(x).whiteSpace == 'normal' && +getComputedStyle(x).fontWeight < 500)`, 'les phrases sous les interrupteurs : en entier, pas en gras'),
+      vrai(`document.getElementById('mesh-couleurs').checked && document.getElementById('mesh-attenuer').checked && document.getElementById('mesh-masquer').checked && /1 expéditeur masqué/.test(${txt('#val-masques')})`, 'les 3 options des messages, et le nombre d’expéditeurs masqués')],
     gestes: async p => {
       await p.eval(`document.getElementById('mesh-attenuer').click()`); await attendre(500);
       return [await p.verif(vrai(`!document.getElementById('mesh-attenuer').checked && document.getElementById('mesh-masquer').checked`, 'option éteinte d’un toucher (la station l’a enregistrée : la page relue la garde éteinte)'))];
     } },
+  { nom: 'parametres radio (nuit)', url: '/parametres/#radio', theme: 'nuit', capture: 'parametres-radio-nuit.png', attente: 2000 },
+  { nom: 'parametres radio (grand écran)', url: '/parametres/#radio', largeur: 1360, attente: 2000,
+    verifs: [vrai(`getComputedStyle(document.querySelector('.reglages-radio')).display == 'block' && [...document.querySelectorAll('#vue-radio .segment')].every(z => { const b = [...z.children].map(x => x.getBoundingClientRect().top); return Math.max(...b) - Math.min(...b) < 2; })`, 'grand écran : une seule colonne, chaque sélecteur sur une seule ligne')] },
   { nom: 'affiche', url: '/parametres/affiche.html', attente: 1200 },
   // ----- Section Mesh
   // ----- Radio (refonte du 29/11/2026) : accueil simple par defaut, avance seulement par le reglage mesh.avance

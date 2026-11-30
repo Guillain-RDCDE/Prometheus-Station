@@ -72,7 +72,8 @@ grep -vE '^\s*(#|$)' "$LISTE" | while read -r NOM; do
        --follow-metalink=mem "https://download.kiwix.org/zim/$CHEMIN.meta4"; then
     echo "OK $FICHIER"
     # Efface les anciennes versions du meme contenu
-    for VIEUX in "$DIR/${NOM}"_[0-9][0-9][0-9][0-9]-[0-9][0-9].zim; do
+    # _2026-05.zim, ou _2026-11a.zim quand Kiwix republie dans le meme mois
+    for VIEUX in "$DIR/${NOM}"_[0-9][0-9][0-9][0-9]-[0-9][0-9].zim "$DIR/${NOM}"_[0-9][0-9][0-9][0-9]-[0-9][0-9][a-z].zim; do
       [ -e "$VIEUX" ] && [ "$(basename "$VIEUX")" != "$FICHIER" ] && rm -f "$VIEUX" && echo "   ancienne version effacee : $(basename "$VIEUX")"
     done
     prometheus-catalogue

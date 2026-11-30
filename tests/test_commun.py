@@ -202,3 +202,30 @@ class UnSeulEndroit(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class DatesKiwix(unittest.TestCase):
+    """30/11/2026 : Kiwix a publie gutenberg_fr_all_2026-11a.zim (une lettre apres la date, republication du mois).
+    prometheus-etat ne lisait que _AAAA-MM.zim : Gutenberg passait pour « pas installe » et la page proposait sans
+    fin « Tout mettre a jour ». Les quatre endroits qui lisent la date d'un fichier Kiwix doivent accepter la lettre."""
+    NOMS = ('gutenberg_fr_all_2026-11a.zim', 'wikipedia_fr_all_maxi_2026-05.zim')
+
+    def test_etat(self):
+        m = re.search(r"^DATE = re\.compile\(r'(.*)'\)$", lire(os.path.join(INSTALLATION, 'prometheus-etat')), re.M)
+        date = re.compile(m.group(1))
+        self.assertEqual([date.search(n).group(1) for n in self.NOMS], ['2026-11a', '2026-05'])
+        self.assertIsNone(date.search('wikipedia_fr_all_maxi_2026-05.zim.aria2'))
+
+    def test_effacement_des_anciennes_versions(self):
+        import fnmatch
+        boucle = [l for l in lire(os.path.join(INSTALLATION, '02-encyclopedies.sh')).splitlines() if 'for VIEUX in' in l][0]
+        motifs = [m.rstrip(';').replace('"$DIR/${NOM}"', 'gutenberg_fr_all') for m in re.findall(r'"\$DIR/\$\{NOM\}"\S+', boucle)]
+        for n in ('gutenberg_fr_all_2026-11a.zim', 'gutenberg_fr_all_2026-01.zim'):
+            self.assertTrue(any(fnmatch.fnmatch(n, m) for m in motifs), n)
+        self.assertFalse(any(fnmatch.fnmatch('gutenberg_fr_all_2026-11a.zim.aria2', m) for m in motifs))
+
+    def test_commande_et_page(self):
+        sed = re.search(r"sed -E 's/(_\[0-9\]\{4\}[^/]*)//'", lire(os.path.join(INSTALLATION, 'prometheus-commande')))
+        self.assertTrue(sed and '[a-z]?' in sed.group(1))
+        js = re.search(r"replace\(/\(\\/content\\/\[\^\\/\]\+\?\)(_[^/]*?)\\//", lire(os.path.join(INSTALLATION, 'web', 'encyclopedies', 'index.html')))
+        self.assertTrue(js and re.search(js.group(1).replace('\\d', r'\d'), '_2026-11a') and '[a-z]?' in js.group(1))

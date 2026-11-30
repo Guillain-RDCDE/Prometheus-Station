@@ -1001,6 +1001,7 @@ function afficher(e) {
     else if (c.etat === 'a_jour') texte = T('À jour', 'Up to date');
     else if (c.etat === 'nouvelle') { texte = e.telechargement ? T('En attente', 'Waiting') : T('Nouvelle : ', 'New: ') + date(c.disponible); classe += ' alerte'; aFaire++; }
     else if (c.etat === 'place') texte = T('Pas assez de place', 'Not enough space');
+    else if (c.etat === 'retire') { texte = T('Plus mis à jour', 'No longer updated'); detail += T(' · retiré de la bibliothèque Kiwix', ' · removed from the Kiwix library'); }
     else texte = '?';
     var ligne = el('div', 'ligne'), nom = el('span', 'nom');
     nom.appendChild(el('div', '', NOMS[c.nom] || c.nom));

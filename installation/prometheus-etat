@@ -8,7 +8,9 @@ import prometheus_commun as pc
 LISTE = os.path.join(pc.SRV, 'contenus.txt')
 DIR = os.path.join(pc.SRV, 'encyclopedies')
 SORTIE = os.path.join(pc.WEB, 'ajouter', 'etat.json')
-DATE = re.compile(r'_(\d{4}-\d{2})\.zim$')
+# La date d'un fichier Kiwix : _2026-05.zim, ou _2026-11a.zim quand Kiwix republie dans le meme mois (vu le 30/11/2026
+# avec Gutenberg : sans la lettre, la station le croyait « pas installe » et proposait sans fin de le mettre a jour)
+DATE = re.compile(r'_(\d{4}-\d{2}[a-z]?)\.zim$')
 
 
 def derniere_version(nom):
@@ -64,6 +66,11 @@ for nom in noms:
     else:
         c['etat'] = 'inconnu'
     contenus.append(c)
+# Installe, internet joignable, mais plus rien en ligne : Kiwix l'a retire de sa bibliotheque (WikEM, 30/11/2026).
+# La station garde sa copie ; ce n'est pas une mise a jour a faire.
+for c in contenus:
+    if c['etat'] == 'inconnu' and internet and c['installe']:
+        c['etat'] = 'retire'
 
 # Le systeme lui-meme (paquets Debian : nginx, Kiwix, Tailscale, noyau...)
 def lancer(*a):

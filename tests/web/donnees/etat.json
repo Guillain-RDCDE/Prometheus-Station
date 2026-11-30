@@ -195,7 +195,7 @@
    "installe": "2026-10",
    "disponible": "",
    "taille_go": 0.0,
-   "etat": "inconnu"
+   "etat": "retire"
   },
   {
    "nom": "mdwiki_en_all_maxi",
@@ -220,8 +220,8 @@
   },
   {
    "nom": "gutenberg_fr_all",
-   "installe": "2026-01",
-   "disponible": "2026-01",
+   "installe": "2026-11a",
+   "disponible": "2026-11a",
    "taille_go": 10.5,
    "etat": "a_jour"
   },

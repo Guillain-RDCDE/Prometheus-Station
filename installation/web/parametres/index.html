@@ -167,34 +167,70 @@ addEventListener('pageshow', function (e) { if (e.persisted) document.querySelec
   .interrupteur:checked { background: var(--vert); }
   .puce.choisie, .epingle.oui { color: var(--sur-accent); }
 
-  /* ===== Page Radio (refonte du 30/11/2026) : cartes a bandeau comme l'accueil, choix en selecteurs segmentes ===== */
-  /* Une page de reglages se lit de haut en bas : une seule colonne, meme sur grand ecran (l'accueil garde ses 2 colonnes) */
-  .sections.reglages-radio { display: block; }
-  #vue-radio { max-width: 680px; margin: 0 auto; }
-  .reglages-radio .ligne.colonne { flex-direction: column; align-items: stretch; gap: 10px; cursor: default; }
-  .reglages-radio .ligne.colonne .nom { flex: none; }
-  /* La phrase sous un interrupteur : en entier, en gris normal (elle heritait du style gras et coupe des valeurs) */
-  #vue-radio .ligne .nom .sous.valeur { display: block; white-space: normal; overflow: visible; max-width: none; font-size: .86rem; font-weight: 400; color: var(--gris); padding: 0; background: none; margin-top: 1px; line-height: 1.35; }
-  .reglages-radio a.ligne { color: inherit; }
-  .reglages-radio .titre-aide { display: inline-flex; align-items: center; gap: 8px; }
-  .reglages-radio .aide.seule p { margin: 12px 16px 0; }
-  .reglages-radio textarea.champ { margin: 0; resize: vertical; }
-  .reglages-radio .ligne.colonne .bouton { margin-top: 2px; }
-  .reglages-radio .note { margin: 0 2px; }
+  /* ===== Toutes les pages des Parametres (refonte du 30/11/2026, d'abord la page Radio) : comme l'accueil, une carte
+     par theme avec son titre dans un bandeau a la couleur de sa famille ; les choix en selecteurs segmentes, les
+     champs, boutons et notes DANS les cartes ; plus de titres gris flottants ni de pastilles pleines ===== */
+  .sections.pages-reglages { display: block; }
+  .pages-reglages .ligne.colonne { flex-direction: column; align-items: stretch; gap: 10px; cursor: default; }
+  .pages-reglages .ligne.colonne .nom { flex: none; }
+  .pages-reglages .ligne.colonne > .nom + .note.explique { margin-top: -6px; }
+  .pages-reglages a.ligne, .pages-reglages button.ligne { color: inherit; }
+  .pages-reglages .titre-aide { display: inline-flex; align-items: center; gap: 8px; }
+  .pages-reglages .aide.seule p { margin: 12px 16px 0; }
+  .pages-reglages textarea.champ, .pages-reglages .ligne.colonne .champ { margin: 0; }
+  .pages-reglages textarea.champ { resize: vertical; }
+  .pages-reglages .note { margin: 0 2px; }
+  .pages-reglages .note.explique { margin: 0; font-size: .85rem; line-height: 1.45; color: var(--gris); }
+  .pages-reglages .note.explique:empty { display: none; }
+  /* Une ligne qui ne contient qu'une note vide (extinction sur « Jamais », adresse sans message) ne laisse pas de trou */
+  .pages-reglages .ligne.colonne:has(> .note.explique:only-child:empty) { display: none; }
+  .pages-reglages .groupe:has(> .ligne.colonne:only-child > .note.explique:only-child:empty) { display: none; }
+  .pages-reglages .intro-carte { margin: 0; padding: 12px 16px 2px; font-size: .9rem; line-height: 1.45; color: var(--gris); }
+  .pages-reglages form { display: flex; flex-direction: column; gap: 8px; margin: 0; }
+  .pages-reglages form label { font-size: .85rem; font-weight: 600; color: var(--gris); margin: 4px 2px -2px; }
+  .pages-reglages form .bouton, .pages-reglages .ligne.colonne .bouton { margin-top: 2px; }
+  .pages-reglages .adresse-champ .champ { margin: 0; }
+  .pages-reglages .suivi { margin: 0 2px; }
+  .pages-reglages .console { margin: 0; }
+  .pages-reglages .resultat-maj { margin: 0; }
+  .pages-reglages .lien-detail { margin: 0 auto; }
+  .pages-reglages .couleurs { margin: 2px 0; }
+  .pages-reglages .panneau { margin: 0; }
+  /* Bouton principal : la couleur de la carte (sa famille), pas un bloc noir ; le secondaire reste discret */
+  .pages-reglages .bouton:not(.secondaire):not(.eteindre-tout):not(.annuler):not(.eteindre):not(:disabled) { background: var(--f, var(--accent)); border-color: var(--f, var(--accent)); color: var(--sur-accent); }
+  .pages-reglages .bouton { border-radius: 12px; }
+  .pages-reglages .bouton.secondaire:not(:disabled) { color: var(--f, var(--accent)); border-color: color-mix(in srgb, var(--f, var(--accent)) 35%, var(--trait)); }
+  .pages-reglages .bouton.confirmer { background: var(--rouge-urgence) !important; border-color: var(--rouge-urgence) !important; color: var(--sur-accent) !important; }
+  /* Effacer : un bouton qui detruit se lit en rouge (le 2e toucher le remplit de rouge) */
+  .pages-reglages #bouton-vider:not(:disabled), .pages-reglages #registre-vider:not(:disabled), .pages-reglages #entraide-vider:not(:disabled) { color: var(--rouge-urgence); border-color: color-mix(in srgb, var(--rouge-urgence) 35%, var(--trait)); }
+  /* « Epingle » (sujets) : une etiquette teintee, pas une pastille pleine */
+  .pages-reglages .epingle { background: var(--carte); color: var(--gris); border-color: var(--trait); border-radius: 9px; }
+  .pages-reglages .epingle.oui { background: color-mix(in srgb, var(--f, var(--accent)) 12%, var(--carte)); border-color: color-mix(in srgb, var(--f, var(--accent)) 45%, var(--trait)); color: var(--f, var(--accent)); }
+  /* Une valeur un peu longue (date de sauvegarde) passe a la ligne plutot que d'etre coupee */
+  .pages-reglages .ligne .valeur { max-width: 58%; white-space: normal; text-align: right; }
   /* Selecteur segmente : un rail gris clair, le choix en carte blanche dans la couleur de la famille */
   .segment { display: flex; flex-wrap: nowrap; gap: 2px; padding: 3px; border-radius: 11px; background: var(--fond); border: 1px solid var(--trait); overflow-x: auto; scrollbar-width: none; }
   .segment::-webkit-scrollbar { display: none; }
   .segment .puce { flex: 1 0 auto; border: 0; background: none; border-radius: 8px; padding: 8px 12px; font-size: .9rem; font-weight: 600; color: var(--gris); white-space: nowrap; }
   .segment .puce:hover { color: var(--encre); }
   .segment .puce.choisie { background: var(--carte); color: var(--f, var(--accent)); box-shadow: 0 1px 2px rgba(15,23,32,.12), 0 0 0 1px var(--trait); }
+  /* Choix multiples (categories de l'entraide) : des etiquettes qu'on coche, teintees quand elles sont prises */
+  .choix-multiples { gap: 8px; }
+  .choix-multiples .puce { font-size: .88rem; font-weight: 600; padding: 7px 12px; border-radius: 9px; background: var(--carte); color: var(--gris); border: 1px solid var(--trait); }
+  .choix-multiples .puce.choisie { background: color-mix(in srgb, var(--f, var(--accent)) 12%, var(--carte)); border-color: color-mix(in srgb, var(--f, var(--accent)) 45%, var(--trait)); color: var(--f, var(--accent)); }
+  .choix-multiples .puce.choisie::before { content: "✓ "; }
   /* Les cases a inserer dans le message de la balise : de petites etiquettes, pas des choix */
-  .reglages-radio .cases { gap: 6px; }
-  .reglages-radio .cases .puce { font-size: .84rem; font-weight: 600; padding: 6px 11px; border-radius: 8px; background: var(--fond); color: var(--f, var(--accent)); border: 1px solid var(--trait); }
+  .pages-reglages .cases { gap: 6px; }
+  .pages-reglages .cases .puce { font-size: .84rem; font-weight: 600; padding: 6px 11px; border-radius: 8px; background: var(--fond); color: var(--f, var(--accent)); border: 1px solid var(--trait); }
   /* Etat de la radio : un point de couleur devant le mot */
   .etat-radio::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--pale); margin-right: 7px; vertical-align: 1px; }
   .etat-radio.bien { color: var(--vert) !important; } .etat-radio.bien::before { background: var(--vert); }
   .etat-radio.alerte { color: var(--rouge-urgence) !important; } .etat-radio.alerte::before { background: var(--rouge-urgence); }
   .etat-radio.attente::before { background: var(--orange); }
+  /* La phrase sous un interrupteur : en entier, en gris normal (elle heritait du style gras et coupe des valeurs) */
+  .vue:not(#vue-accueil) .ligne .nom .sous.valeur { display: block; white-space: normal; overflow: visible; max-width: none; font-size: .86rem; font-weight: 400; color: var(--gris); padding: 0; background: none; margin-top: 1px; line-height: 1.35; }
+  /* Une page de reglages se lit de haut en bas : une seule colonne centree, meme sur grand ecran */
+  .vue:not(#vue-accueil) { max-width: 680px; margin-left: auto; margin-right: auto; }
   .entete button { font-weight: 600; }
 
   /* En-tete */
@@ -401,10 +437,16 @@ addEventListener('pageshow', function (e) { if (e.persisted) document.querySelec
 <section class="vue" id="vue-contenus" hidden>
   <div class="entete"><button data-retour data-en="‹ Settings">‹ Paramètres</button></div>
   <h1 data-en="Encyclopedias">Encyclopédies</h1>
-  <button class="bouton" id="bouton-contenus" disabled data-en="Checking…">Vérification…</button>
-  <div class="suivi" id="suivi-contenus" hidden aria-live="polite"></div>
-  <h2 data-en="Installed content">Contenus installés</h2>
-  <div class="groupe" id="liste-contenus"></div>
+  <!-- Refonte du 30/11/2026 : des cartes a bandeau (famille contenus), choix en selecteurs segmentes. -->
+  <div class="sections pages-reglages">
+  <div class="section famille-contenus">
+    <h2 data-en="Installed content">Contenus installés</h2>
+    <div class="groupe" id="liste-contenus"></div>
+    <div class="groupe" style="border-top:1px solid var(--trait)">
+      <div class="ligne colonne"><button class="bouton" id="bouton-contenus" disabled data-en="Checking…">Vérification…</button><div class="suivi" id="suivi-contenus" hidden aria-live="polite"></div></div>
+    </div>
+  </div>
+  </div>
 </section>
 
 <!-- ===== Sujets les plus cherches ===== -->
@@ -412,23 +454,36 @@ addEventListener('pageshow', function (e) { if (e.persisted) document.querySelec
   <div class="entete"><button data-retour data-en="‹ Settings">‹ Paramètres</button></div>
   <h1 class="avec-aide-titre"><span data-en="Most searched topics">Sujets les plus cherchés</span><button class="aide-bouton" aria-controls="aide-sujets" aria-expanded="false" aria-label="Explication" data-en-aria="Explanation">?</button></h1>
   <div class="aide seule" id="aide-sujets"><div><p data-en="The articles most often opened from the encyclopedia search. Only the title and a count are kept: nothing about who read them. Pin a topic to show it in small on the home page, so that everyone finds it in one tap (8 at most).">Les articles les plus souvent ouverts depuis la recherche des encyclopédies. Seuls le titre et un nombre sont gardés : rien sur qui les a lus. Épinglez un sujet pour l’afficher en petit sur l’accueil, et que chacun le trouve en un toucher (8 au plus).</p></div></div>
-  <h2 data-en="Pinned on the home page">Épinglés sur l’accueil</h2>
-  <div class="groupe" id="liste-epingles"></div>
-  <h2 data-en="Most opened">Les plus ouverts</h2>
-  <div class="groupe" id="liste-sujets"></div>
-  <p class="note" id="note-sujets"></p>
-  <button class="bouton secondaire" id="sujets-vider" data-en="Reset the counts">Remettre les compteurs à zéro</button>
+  <!-- Refonte du 30/11/2026 : des cartes a bandeau (famille contenus), choix en selecteurs segmentes. -->
+  <div class="sections pages-reglages">
+  <div class="section famille-contenus">
+    <h2 data-en="Pinned on the home page">Épinglés sur l’accueil</h2>
+    <div class="groupe" id="liste-epingles"></div>
+  </div>
+  <div class="section famille-contenus">
+    <h2 data-en="Most opened">Les plus ouverts</h2>
+    <div class="groupe" id="liste-sujets"></div>
+    <div class="groupe" style="border-top:1px solid var(--trait)">
+      <div class="ligne colonne"><p class="note explique" id="note-sujets"></p><button class="bouton secondaire" id="sujets-vider" data-en="Reset the counts">Remettre les compteurs à zéro</button></div>
+    </div>
+  </div>
+  </div>
 </section>
 
 <!-- ===== Messages ===== -->
 <section class="vue" id="vue-messages" hidden>
   <div class="entete"><button data-retour data-en="‹ Settings">‹ Paramètres</button></div>
   <h1 data-en="Messages">Messages</h1>
-  <div class="groupe">
-    <a class="ligne" href="/messages/?depuis=parametres"><span class="nom" data-en="Open the message board">Ouvrir le tableau des messages</span><span class="valeur" id="nb-messages"></span><span class="chevron">›</span></a>
+  <!-- Refonte du 30/11/2026 : des cartes a bandeau (famille visiteurs), choix en selecteurs segmentes. -->
+  <div class="sections pages-reglages">
+  <div class="section famille-visiteurs">
+    <h2 data-en="Message board">Tableau des messages</h2>
+    <div class="groupe">
+      <a class="ligne" href="/messages/?depuis=parametres"><span class="nom" data-en="Open the message board">Ouvrir le tableau des messages</span><span class="valeur" id="nb-messages"></span><span class="chevron">›</span></a>
+      <div class="ligne colonne"><button class="bouton secondaire" id="bouton-vider" disabled data-en="Delete all messages">Effacer tous les messages</button><p class="note explique" id="note-messages" data-en="Each message can also be deleted on its own from the message board, once you are signed in.">Chaque message peut aussi être effacé un par un depuis le tableau, une fois connecté.</p></div>
+    </div>
   </div>
-  <button class="bouton secondaire" id="bouton-vider" disabled data-en="Delete all messages">Effacer tous les messages</button>
-  <p class="note" id="note-messages" data-en="Each message can also be deleted on its own from the message board, once you are signed in.">Chaque message peut aussi être effacé un par un depuis le tableau, une fois connecté.</p>
+  </div>
 </section>
 
 <!-- ===== Annonce ===== -->
@@ -436,22 +491,25 @@ addEventListener('pageshow', function (e) { if (e.persisted) document.querySelec
   <div class="entete"><button data-retour data-en="‹ Settings">‹ Paramètres</button></div>
   <h1 class="avec-aide-titre"><span data-en="Announcement">Annonce</span><button class="aide-bouton" aria-controls="aide-annonce" aria-expanded="false" aria-label="Explication" data-en-aria="Explanation">?</button></h1>
   <div class="aide seule" id="aide-annonce"><div><p data-en="A short message shown in a band at the top of every page, articles included, for every visitor. For example: “Water handed out at 2 pm, church square”.">Un message court, affiché dans un bandeau en haut de toutes les pages, articles compris, pour tous les visiteurs. Par exemple : « Distribution d’eau à 14 h, place de l’église ».</p></div></div>
-  <div class="groupe">
-    <div class="ligne"><label class="nom" for="annonce-active" data-en="Show the announcement">Afficher l’annonce</label><input type="checkbox" class="interrupteur" id="annonce-active"></div>
+  <!-- Refonte du 30/11/2026 : des cartes a bandeau (famille visiteurs), choix en selecteurs segmentes. -->
+  <div class="sections pages-reglages">
+  <div class="section famille-visiteurs">
+    <h2 data-en="Announcement">Annonce</h2>
+    <div class="groupe">
+      <div class="ligne"><label class="nom" for="annonce-active" data-en="Show the announcement">Afficher l’annonce</label><input type="checkbox" class="interrupteur" id="annonce-active"></div>
+      <div class="ligne colonne"><label class="nom" for="annonce-texte" data-en="Message">Message</label><textarea class="champ" id="annonce-texte" maxlength="200" rows="3" placeholder="Distribution d’eau à 14 h, place de l’église" data-en-ph="Water handed out at 2 pm, church square"></textarea><p class="note explique" id="annonce-compte"></p><button class="bouton" id="annonce-enregistrer" disabled data-en="Saved">Enregistré</button></div>
+      <div class="ligne colonne"><span class="nom"><span data-en="Colour of the band">Couleur du bandeau</span></span><div class="puces segment" id="annonce-couleur" role="group" aria-label="Couleur du bandeau"></div></div>
+    </div>
   </div>
-  <h2 data-en="Message">Message</h2>
-  <textarea class="champ" id="annonce-texte" maxlength="200" rows="3" placeholder="Distribution d’eau à 14 h, place de l’église" data-en-ph="Water handed out at 2 pm, church square"></textarea>
-  <button class="bouton" id="annonce-enregistrer" disabled data-en="Saved">Enregistré</button>
-  <p class="note" id="annonce-compte"></p>
-  <h2 data-en="Color">Couleur</h2>
-  <div class="puces" id="annonce-couleur"></div>
-  <h2 data-en="Display">Affichage</h2>
-  <div class="groupe">
-    <div class="ligne"><label class="nom" for="annonce-defile" data-en="Scrolling text">Texte qui défile</label><input type="checkbox" class="interrupteur" id="annonce-defile"></div>
-    <div class="ligne"><label class="nom" for="annonce-ecran"><span data-en="Also on the station's screen">Aussi sur l’écran de la station</span><span class="sous" data-en="The e-ink screen, next to the QR code.">L’écran e-ink, à côté du QR code.</span></label><input type="checkbox" class="interrupteur" id="annonce-ecran"></div>
+  <div class="section famille-visiteurs">
+    <h2 data-en="Display">Affichage</h2>
+    <div class="groupe">
+      <div class="ligne"><label class="nom" for="annonce-defile" data-en="Scrolling text">Texte qui défile</label><input type="checkbox" class="interrupteur" id="annonce-defile"></div>
+      <div class="ligne"><label class="nom" for="annonce-ecran"><span data-en="Also on the station's screen">Aussi sur l’écran de la station</span><span class="sous" data-en="The e-ink screen, next to the QR code.">L’écran e-ink, à côté du QR code.</span></label><input type="checkbox" class="interrupteur" id="annonce-ecran"></div>
+      <div class="ligne colonne"><span class="nom"><span data-en="Scrolling speed">Vitesse du défilement</span></span><div class="puces segment" id="annonce-vitesse" role="group" aria-label="Vitesse du défilement"></div></div>
+    </div>
   </div>
-  <h2 data-en="Scrolling speed">Vitesse du défilement</h2>
-  <div class="puces" id="annonce-vitesse"></div>
+  </div>
 </section>
 
 <!-- ===== Retrouver ses proches ===== -->
@@ -459,14 +517,18 @@ addEventListener('pageshow', function (e) { if (e.persisted) document.querySelec
   <div class="entete"><button data-retour data-en="‹ Settings">‹ Paramètres</button></div>
   <h1 class="avec-aide-titre"><span data-en="Find your loved ones">Retrouver ses proches</span><button class="aide-bouton" aria-controls="aide-registre" aria-expanded="false" aria-label="Explication" data-en-aria="Explanation">?</button></h1>
   <div class="aide seule" id="aide-registre"><div><p data-en="A register where anyone can say “I am safe” or “I am looking for someone”, searchable by name. A door appears on the home page. Each person can delete their own entry from their phone.">Un registre où chacun peut dire « je suis sain et sauf » ou « je cherche quelqu’un », avec une recherche par nom. Une porte apparaît sur l’accueil. Chacun peut effacer sa propre fiche depuis son téléphone.</p></div></div>
-  <div class="groupe">
-    <div class="ligne"><label class="nom" for="registre-active" data-en="Turned on">Activé</label><input type="checkbox" class="interrupteur" id="registre-active"></div>
-    <div class="ligne"><label class="nom" for="registre-lieu"><span data-en="Ask where">Demander le lieu</span><span class="sous" data-en="Where the person is, or was last seen.">Où se trouve la personne, ou où elle a été vue.</span></label><input type="checkbox" class="interrupteur" id="registre-lieu"></div>
+  <!-- Refonte du 30/11/2026 : des cartes a bandeau (famille visiteurs), choix en selecteurs segmentes. -->
+  <div class="sections pages-reglages">
+  <div class="section famille-visiteurs">
+    <h2 data-en="Register">Registre</h2>
+    <div class="groupe">
+      <div class="ligne"><label class="nom" for="registre-active" data-en="Turned on">Activé</label><input type="checkbox" class="interrupteur" id="registre-active"></div>
+      <div class="ligne"><label class="nom" for="registre-lieu"><span data-en="Ask where">Demander le lieu</span><span class="sous" data-en="Where the person is, or was last seen.">Où se trouve la personne, ou où elle a été vue.</span></label><input type="checkbox" class="interrupteur" id="registre-lieu"></div>
+      <a class="ligne" href="/registre/?depuis=parametres"><span class="nom" data-en="Open the register">Ouvrir le registre</span><span class="valeur" id="registre-nombre"></span><span class="chevron">›</span></a>
+      <div class="ligne colonne"><button class="bouton secondaire" id="registre-vider" disabled data-en="Delete all entries">Effacer toutes les fiches</button></div>
+    </div>
   </div>
-  <div class="groupe" style="margin-top:14px">
-    <a class="ligne" href="/registre/?depuis=parametres"><span class="nom" data-en="Open the register">Ouvrir le registre</span><span class="valeur" id="registre-nombre"></span><span class="chevron">›</span></a>
   </div>
-  <button class="bouton secondaire" id="registre-vider" disabled data-en="Delete all entries">Effacer toutes les fiches</button>
 </section>
 
 <!-- ===== Entraide ===== -->
@@ -474,17 +536,19 @@ addEventListener('pageshow', function (e) { if (e.persisted) document.querySelec
   <div class="entete"><button data-retour data-en="‹ Settings">‹ Paramètres</button></div>
   <h1 class="avec-aide-titre"><span data-en="Mutual aid">Entraide</span><button class="aide-bouton" aria-controls="aide-entraide" aria-expanded="false" aria-label="Explication" data-en-aria="Explanation">?</button></h1>
   <div class="aide seule" id="aide-entraide"><div><p data-en="Visitors post what they need or what they can offer, by category. Posts disappear by themselves after the chosen time. A door appears on the home page.">Les visiteurs publient ce qu’ils cherchent ou ce qu’ils proposent, par catégorie. Les annonces disparaissent seules après la durée choisie. Une porte apparaît sur l’accueil.</p></div></div>
-  <div class="groupe">
-    <div class="ligne"><label class="nom" for="entraide-active" data-en="Turned on">Activée</label><input type="checkbox" class="interrupteur" id="entraide-active"></div>
+  <!-- Refonte du 30/11/2026 : des cartes a bandeau (famille visiteurs), choix en selecteurs segmentes. -->
+  <div class="sections pages-reglages">
+  <div class="section famille-visiteurs">
+    <h2 data-en="Mutual aid">Entraide</h2>
+    <div class="groupe">
+      <div class="ligne"><label class="nom" for="entraide-active" data-en="Turned on">Activée</label><input type="checkbox" class="interrupteur" id="entraide-active"></div>
+      <div class="ligne colonne"><span class="nom"><span data-en="Categories offered">Catégories proposées</span><span class="sous" data-en="Tap to add or remove one">Touchez pour en ajouter ou en retirer</span></span><div class="puces enroule choix-multiples" id="entraide-categories" role="group" aria-label="Catégories proposées"></div></div>
+      <div class="ligne colonne"><span class="nom"><span data-en="Posts stay visible">Les annonces restent visibles</span></span><div class="puces segment" id="entraide-duree" role="group" aria-label="Les annonces restent visibles"></div></div>
+      <a class="ligne" href="/entraide/?depuis=parametres"><span class="nom" data-en="Open mutual aid">Ouvrir l’entraide</span><span class="valeur" id="entraide-nombre"></span><span class="chevron">›</span></a>
+      <div class="ligne colonne"><button class="bouton secondaire" id="entraide-vider" disabled data-en="Delete all posts">Effacer toutes les annonces</button></div>
+    </div>
   </div>
-  <h2 data-en="Categories offered">Catégories proposées</h2>
-  <div class="puces enroule" id="entraide-categories"></div>
-  <h2 data-en="Posts stay visible">Les annonces restent visibles</h2>
-  <div class="puces" id="entraide-duree"></div>
-  <div class="groupe" style="margin-top:14px">
-    <a class="ligne" href="/entraide/?depuis=parametres"><span class="nom" data-en="Open mutual aid">Ouvrir l’entraide</span><span class="valeur" id="entraide-nombre"></span><span class="chevron">›</span></a>
   </div>
-  <button class="bouton secondaire" id="entraide-vider" disabled data-en="Delete all posts">Effacer toutes les annonces</button>
 </section>
 
 <!-- ===== Page Urgence ===== -->
@@ -492,11 +556,15 @@ addEventListener('pageshow', function (e) { if (e.persisted) document.querySelec
   <div class="entete"><button data-retour data-en="‹ Settings">‹ Paramètres</button></div>
   <h1 class="avec-aide-titre"><span data-en="Emergency page">Page Urgence</span><button class="aide-bouton" aria-controls="aide-urgence" aria-expanded="false" aria-label="Explication" data-en-aria="Explanation">?</button></h1>
   <div class="aide seule" id="aide-urgence"><div><p data-en="A red door at the top of the home page, with large buttons (cardiac arrest, bleeding, burn, safe water…) that open the right article in the encyclopedias straight away.">Une porte rouge en haut de l’accueil, avec de gros boutons (arrêt cardiaque, hémorragie, brûlure, eau potable…) qui ouvrent tout de suite le bon article des encyclopédies.</p></div></div>
-  <div class="groupe">
-    <div class="ligne"><label class="nom" for="urgence-active" data-en="Turned on">Activée</label><input type="checkbox" class="interrupteur" id="urgence-active"></div>
+  <!-- Refonte du 30/11/2026 : des cartes a bandeau (famille visiteurs), choix en selecteurs segmentes. -->
+  <div class="sections pages-reglages">
+  <div class="section famille-visiteurs">
+    <h2 data-en="Emergency page">Page Urgence</h2>
+    <div class="groupe">
+      <div class="ligne"><label class="nom" for="urgence-active" data-en="Turned on">Activée</label><input type="checkbox" class="interrupteur" id="urgence-active"></div>
+      <a class="ligne" href="/urgence/"><span class="nom" data-en="Open the page">Ouvrir la page</span><span class="chevron">›</span></a>
+    </div>
   </div>
-  <div class="groupe" style="margin-top:14px">
-    <a class="ligne" href="/urgence/"><span class="nom" data-en="Open the page">Ouvrir la page</span><span class="chevron">›</span></a>
   </div>
 </section>
 
@@ -508,7 +576,7 @@ addEventListener('pageshow', function (e) { if (e.persisted) document.querySelec
   <div class="entete"><button data-retour data-en="‹ Settings">‹ Paramètres</button></div>
   <h1 class="avec-aide-titre"><span data-en="Radio">Radio</span><button class="aide-bouton" aria-controls="aide-radio" aria-expanded="false" aria-label="Explication" data-en-aria="Explanation">?</button></h1>
   <div class="aide seule" id="aide-radio"><div><p data-en="Links the message board to the Meshtastic radio plugged into the station: a message written here can also leave by radio, up to several kilometers, and what the radios send appears on the board. The radio carries little: short messages only, a few per minute.">Relie le tableau des messages à la radio Meshtastic branchée sur la station : un message écrit ici peut aussi partir par radio, jusqu’à plusieurs kilomètres, et ce qu’envoient les radios s’affiche sur le tableau. La radio transporte peu : des messages courts seulement, quelques-uns par minute.</p></div></div>
-  <div class="sections reglages-radio">
+  <div class="sections pages-reglages">
   <div class="section famille-station">
     <h2 data-en="The station's radio">La radio de la station</h2>
     <div class="groupe">
@@ -576,40 +644,53 @@ addEventListener('pageshow', function (e) { if (e.persisted) document.querySelec
 <section class="vue" id="vue-effacer" hidden>
   <div class="entete"><button data-retour data-en="‹ Settings">‹ Paramètres</button></div>
   <h1 data-en="Erase what visitors wrote">Effacer les écrits des visiteurs</h1>
-  <p data-en="Deletes in one go everything visitors have written on the station:">Efface d’un coup tout ce que les visiteurs ont écrit sur la station :</p>
-  <div class="groupe">
-    <div class="ligne"><span class="nom" data-en="Message board">Tableau des messages</span><span class="valeur" id="effacer-messages">…</span></div>
-    <div class="ligne"><span class="nom" data-en="Find your loved ones">Retrouver ses proches</span><span class="valeur" id="effacer-registre">…</span></div>
-    <div class="ligne"><span class="nom" data-en="Mutual aid">Entraide</span><span class="valeur" id="effacer-entraide">…</span></div>
-  </div>
-  <p class="note" data-en="Settings, your announcement, the welcome board and the books are not touched. This cannot be undone.">Les réglages, votre annonce, le panneau d’accueil et les livres ne sont pas touchés. On ne peut pas revenir en arrière.</p>
-  <button class="bouton eteindre-tout" id="bouton-effacer-tout" data-en="Erase everything visitors wrote">Effacer tout ce que les visiteurs ont écrit</button>
-  <div class="confirmation" id="confirmation-effacer" hidden>
+  <!-- Refonte du 30/11/2026 : des cartes a bandeau (famille systeme), choix en selecteurs segmentes. -->
+  <div class="sections pages-reglages">
+  <div class="section famille-systeme">
+    <h2 data-en="What will be erased">Ce qui sera effacé</h2>
+    <p class="intro-carte" data-en="Deletes in one go everything visitors have written on the station:">Efface d’un coup tout ce que les visiteurs ont écrit sur la station :</p>
+    <div class="groupe">
+      <div class="ligne"><span class="nom" data-en="Message board">Tableau des messages</span><span class="valeur" id="effacer-messages">…</span></div>
+      <div class="ligne"><span class="nom" data-en="Find your loved ones">Retrouver ses proches</span><span class="valeur" id="effacer-registre">…</span></div>
+      <div class="ligne"><span class="nom" data-en="Mutual aid">Entraide</span><span class="valeur" id="effacer-entraide">…</span></div>
+      <div class="ligne colonne"><p class="note explique" data-en="Settings, your announcement, the welcome board and the books are not touched. This cannot be undone.">Les réglages, votre annonce, le panneau d’accueil et les livres ne sont pas touchés. On ne peut pas revenir en arrière.</p><button class="bouton eteindre-tout" id="bouton-effacer-tout" data-en="Erase everything visitors wrote">Effacer tout ce que les visiteurs ont écrit</button><div class="confirmation" id="confirmation-effacer" hidden>
     <p id="texte-confirmation"></p>
     <div class="actions-station">
       <button class="bouton annuler" id="effacer-annuler" data-en="Cancel">Annuler</button>
       <button class="bouton eteindre confirmer" id="effacer-oui" data-en="Yes, erase it all">Oui, tout effacer</button>
     </div>
+  </div><p class="note" id="note-effacer"></p></div>
+    </div>
   </div>
-  <p class="note" id="note-effacer"></p>
+  </div>
 </section>
 
 <!-- ===== Wi-Fi ===== -->
 <section class="vue" id="vue-wifi" hidden>
   <div class="entete"><button data-retour data-en="‹ Settings">‹ Paramètres</button></div>
   <h1 data-en="Station Wi-Fi">Wi-Fi de la station</h1>
-  <form id="form-wifi">
+  <!-- Refonte du 30/11/2026 : des cartes a bandeau (famille station), choix en selecteurs segmentes. -->
+  <div class="sections pages-reglages">
+  <div class="section famille-station">
+    <h2 data-en="Wi-Fi name">Nom du wifi</h2>
+    <div class="groupe">
+      <div class="ligne colonne"><form id="form-wifi">
     <input class="champ" id="ssid" maxlength="32" placeholder="Nom du wifi" data-en-ph="Wi-Fi name" autocomplete="off">
     <button class="bouton" data-en="Rename">Renommer</button>
-  </form>
-  <p class="note" id="note-wifi" data-en="This is the open Wi-Fi the station creates when it is far from your own Wi-Fi networks. The station screen shows this name and its QR code.">C’est le wifi ouvert que la station crée quand elle est loin de vos wifis. L’écran de la station affiche ce nom et son QR code.</p>
-  <h2 class="avec-aide"><span data-en="Station address">Adresse de la station</span><button class="aide-bouton" aria-controls="aide-adresse" aria-expanded="false" aria-label="Explication" data-en-aria="Explanation">?</button></h2>
-  <div class="aide" id="aide-adresse"><div><p data-en="The name to type in the browser to open the station, on your home Wi-Fi as on the station's Wi-Fi. Add it to your phone's home screen (Share › Add to Home Screen) to open it in one tap.">Le nom à taper dans le navigateur pour ouvrir la station, sur le wifi de la maison comme sur celui de la station. Ajoutez-la à l’écran d’accueil du téléphone (Partager › Sur l’écran d’accueil) pour l’ouvrir d’un toucher.</p></div></div>
-  <form id="form-adresse">
+  </form><p class="note explique" id="note-wifi" data-en="This is the open Wi-Fi the station creates when it is far from your own Wi-Fi networks. The station screen shows this name and its QR code.">C’est le wifi ouvert que la station crée quand elle est loin de vos wifis. L’écran de la station affiche ce nom et son QR code.</p></div>
+    </div>
+  </div>
+  <div class="section famille-station">
+    <h2 class="avec-aide"><span data-en="Station address">Adresse de la station</span><button class="aide-bouton" aria-controls="aide-adresse" aria-expanded="false" aria-label="Explication" data-en-aria="Explanation">?</button></h2>
+    <div class="aide seule" id="aide-adresse"><div><p data-en="The name to type in the browser to open the station, on your home Wi-Fi as on the station's Wi-Fi. Add it to your phone's home screen (Share › Add to Home Screen) to open it in one tap.">Le nom à taper dans le navigateur pour ouvrir la station, sur le wifi de la maison comme sur celui de la station. Ajoutez-la à l’écran d’accueil du téléphone (Partager › Sur l’écran d’accueil) pour l’ouvrir d’un toucher.</p></div></div>
+    <div class="groupe">
+      <div class="ligne colonne"><form id="form-adresse">
     <div class="adresse-champ"><span>http://</span><input class="champ" id="adresse" maxlength="32" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"><span>.local</span></div>
     <button class="bouton" data-en="Change">Changer</button>
-  </form>
-  <p class="note" id="note-adresse"></p>
+  </form><p class="note explique" id="note-adresse"></p></div>
+    </div>
+  </div>
+  </div>
 </section>
 
 <!-- ===== Panneau d'accueil ===== -->
@@ -617,94 +698,127 @@ addEventListener('pageshow', function (e) { if (e.persisted) document.querySelec
   <div class="entete"><button data-retour data-en="‹ Settings">‹ Paramètres</button></div>
   <h1 class="avec-aide-titre"><span data-en="Welcome board">Panneau d’accueil</span><button class="aide-bouton" aria-controls="aide-panneau" aria-expanded="false" aria-label="Explication" data-en-aria="Explanation">?</button></h1>
   <div class="aide seule" id="aide-panneau"><div><p data-en="This text opens when someone taps the lighthouse on the home page: present the station, its rules, its hours. Use the buttons to format it.">Ce texte s’ouvre quand on touche le phare de l’accueil : présentez la station, ses règles, ses horaires. Les boutons servent à le mettre en forme.</p></div></div>
-  <div class="outils" id="outils">
+  <!-- Refonte du 30/11/2026 : des cartes a bandeau (famille visiteurs), choix en selecteurs segmentes. -->
+  <div class="sections pages-reglages">
+  <div class="section famille-visiteurs">
+    <h2 data-en="Text of the board">Texte du panneau</h2>
+    <div class="groupe">
+      <div class="ligne colonne"><div class="outils" id="outils">
     <button data-outil="titre" aria-label="Titre" data-en-aria="Title">T</button>
     <button data-outil="gras" aria-label="Gras" data-en-aria="Bold"><b>B</b></button>
     <button data-outil="italique" aria-label="Italique" data-en-aria="Italic"><i>I</i></button>
     <button data-outil="souligne" aria-label="Souligné" data-en-aria="Underline"><u>U</u></button>
     <button data-outil="liste" aria-label="Liste" data-en-aria="List" style="font-size:1.5rem;line-height:1">•</button>
+  </div><textarea class="champ editeur" id="texte-panneau" spellcheck="true"></textarea><button class="bouton" id="bouton-panneau" disabled data-en="Saved">Enregistré</button><p class="note explique" id="note-panneau"></p></div>
+    </div>
   </div>
-  <textarea class="champ editeur" id="texte-panneau" spellcheck="true"></textarea>
-  <button class="bouton" id="bouton-panneau" disabled data-en="Saved">Enregistré</button>
-  <p class="note" id="note-panneau"></p>
-  <h2 data-en="Preview">Aperçu</h2>
-  <div class="panneau" id="apercu"></div>
-  <p class="note"><a href="/panneau/" style="color:var(--accent)" data-en="Open the board as visitors see it ›">Voir le panneau comme les visiteurs ›</a></p>
+  <div class="section famille-visiteurs">
+    <h2 data-en="Preview">Aperçu</h2>
+    <div class="groupe">
+      <div class="ligne colonne"><div class="panneau" id="apercu"></div><p class="note explique"><a href="/panneau/" style="color:var(--accent)" data-en="Open the board as visitors see it ›">Voir le panneau comme les visiteurs ›</a></p></div>
+    </div>
+  </div>
+  </div>
 </section>
 
 <!-- ===== Couleurs ===== -->
 <section class="vue" id="vue-couleurs" hidden>
   <div class="entete"><button data-retour data-en="‹ Settings">‹ Paramètres</button></div>
   <h1 data-en="Theme">Thème</h1>
-  <div class="couleurs" id="couleurs"></div>
-  <p class="note" data-en="This choice applies to every page and every visitor.">Le choix vaut pour toutes les pages et tous les visiteurs.</p>
+  <!-- Refonte du 30/11/2026 : des cartes a bandeau (famille systeme), choix en selecteurs segmentes. -->
+  <div class="sections pages-reglages">
+  <div class="section famille-systeme">
+    <h2 data-en="Colours of the station">Couleurs de la station</h2>
+    <div class="groupe">
+      <div class="ligne colonne"><div class="couleurs" id="couleurs"></div><p class="note explique" data-en="This choice applies to every page and every visitor.">Le choix vaut pour toutes les pages et tous les visiteurs.</p></div>
+    </div>
+  </div>
+  </div>
 </section>
 
 <!-- ===== Langue ===== -->
 <section class="vue" id="vue-langue" hidden>
   <div class="entete"><button data-retour data-en="‹ Settings">‹ Paramètres</button></div>
   <h1>Langue · Language</h1>
-  <div class="groupe">
-    <button class="ligne" data-langue="fr"><span class="drapeau-grand"><svg viewBox="0 0 3 2" width="28" height="19"><rect width="1" height="2" fill="#002395"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ed2939"/></svg></span><span class="nom">Français</span><span class="coche">✓</span></button>
-    <button class="ligne" data-langue="en"><span class="drapeau-grand"><svg viewBox="0 0 60 30" width="28" height="19"><clipPath id="uk2"><path d="M30,15h30v15zv15h-30zh-30v-15zv-15h30z"/></clipPath><path d="M0,0v30h60v-30z" fill="#012169"/><path d="M0,0L60,30M60,0L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0L60,30M60,0L0,30" clip-path="url(#uk2)" stroke="#C8102E" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#C8102E" stroke-width="6"/></svg></span><span class="nom">English</span><span class="coche">✓</span></button>
+  <!-- Refonte du 30/11/2026 : des cartes a bandeau (famille systeme), choix en selecteurs segmentes. -->
+  <div class="sections pages-reglages">
+  <div class="section famille-systeme">
+    <h2 data-en="Language of this phone">Langue de ce téléphone</h2>
+    <div class="groupe">
+      <button class="ligne" data-langue="fr"><span class="drapeau-grand"><svg viewBox="0 0 3 2" width="28" height="19"><rect width="1" height="2" fill="#002395"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ed2939"/></svg></span><span class="nom">Français</span><span class="coche">✓</span></button>
+      <button class="ligne" data-langue="en"><span class="drapeau-grand"><svg viewBox="0 0 60 30" width="28" height="19"><clipPath id="uk2"><path d="M30,15h30v15zv15h-30zh-30v-15zv-15h30z"/></clipPath><path d="M0,0v30h60v-30z" fill="#012169"/><path d="M0,0L60,30M60,0L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0L60,30M60,0L0,30" clip-path="url(#uk2)" stroke="#C8102E" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#C8102E" stroke-width="6"/></svg></span><span class="nom">English</span><span class="coche">✓</span></button>
+      <div class="ligne colonne"><p class="note explique" data-en="Each phone keeps its own language. By default, the station uses the phone's language.">Chaque téléphone garde sa propre langue. Par défaut, la station prend celle du téléphone.</p></div>
+    </div>
   </div>
-  <p class="note" data-en="Each phone keeps its own language. By default, the station uses the phone's language.">Chaque téléphone garde sa propre langue. Par défaut, la station prend celle du téléphone.</p>
+  </div>
 </section>
 
 <!-- ===== Logiciels ===== -->
 <section class="vue" id="vue-logiciels" hidden>
   <div class="entete"><button data-retour data-en="‹ Settings">‹ Paramètres</button></div>
   <h1 data-en="Software">Logiciels</h1>
-  <div class="groupe">
-    <div class="ligne"><span class="nom"><span data-en="Station software">Programmes de la station</span><span class="sous" id="paquets"></span></span><span class="valeur" id="etat-logiciels">…</span></div>
+  <!-- Refonte du 30/11/2026 : des cartes a bandeau (famille systeme), choix en selecteurs segmentes. -->
+  <div class="sections pages-reglages">
+  <div class="section famille-systeme">
+    <h2 data-en="Updates">Mises à jour</h2>
+    <div class="groupe">
+      <div class="ligne"><span class="nom"><span data-en="Station software">Programmes de la station</span><span class="sous" id="paquets"></span></span><span class="valeur" id="etat-logiciels">…</span></div>
+      <div class="ligne colonne"><button class="bouton" id="bouton-systeme" disabled data-en="Update">Mettre à jour</button><pre class="console" id="console-maj" hidden></pre><div class="resultat-maj" id="resultat-maj" hidden><span class="signe"></span><p></p></div><button class="lien-detail" id="voir-detail" hidden data-en="Show the details of the last update">Voir le détail de la dernière mise à jour</button><button class="bouton secondaire" id="bouton-redemarrer" hidden data-en="Restart the station">Redémarrer la station</button><p class="note explique" id="note-logiciels" data-en="System, web server, Kiwix, Tailscale… Your settings are kept.">Système, serveur web, Kiwix, Tailscale… Vos réglages sont conservés.</p></div>
+    </div>
   </div>
-  <button class="bouton" id="bouton-systeme" disabled data-en="Update">Mettre à jour</button>
-  <!-- Le detail de la mise a jour : defile pendant qu'elle tourne, reste visible ensuite (erreurs comprises) -->
-  <pre class="console" id="console-maj" hidden></pre>
-  <!-- En dessous, le bilan en clair : ce qui a change, et s'il reste quelque chose a faire -->
-  <div class="resultat-maj" id="resultat-maj" hidden><span class="signe"></span><p></p></div>
-  <button class="lien-detail" id="voir-detail" hidden data-en="Show the details of the last update">Voir le détail de la dernière mise à jour</button>
-  <button class="bouton secondaire" id="bouton-redemarrer" hidden data-en="Restart the station">Redémarrer la station</button>
-  <p class="note" id="note-logiciels" data-en="System, web server, Kiwix, Tailscale… Your settings are kept.">Système, serveur web, Kiwix, Tailscale… Vos réglages sont conservés.</p>
+  </div>
 </section>
 
 <!-- ===== Stockage ===== -->
 <section class="vue" id="vue-stockage" hidden>
   <div class="entete"><button data-retour data-en="‹ Settings">‹ Paramètres</button></div>
   <h1 data-en="Storage">Stockage</h1>
-  <div class="groupe" style="padding:16px">
-    <!-- Comme sur l'iPhone : une tranche de couleur par contenu, la meme couleur que sa ligne plus bas -->
-    <div class="barre-place" id="barre-place"></div>
-    <div class="note" id="note-stockage" style="margin:8px 0 0"></div>
-    <div class="legende" id="legende-place"></div>
+  <!-- Refonte du 30/11/2026 : des cartes a bandeau (famille contenus), choix en selecteurs segmentes. -->
+  <div class="sections pages-reglages">
+  <div class="section famille-contenus">
+    <h2 data-en="Space on the card">Place sur la carte</h2>
+    <div class="groupe">
+      <div class="ligne colonne"><div class="barre-place" id="barre-place"></div><div class="note" id="note-stockage"></div><div class="legende" id="legende-place"></div></div>
+    </div>
   </div>
-  <h2 data-en="What takes up space">Ce qui occupe la place</h2>
-  <div class="groupe" id="liste-fichiers"></div>
-  <p class="note" data-en="A deleted encyclopedia is no longer downloaded automatically.">Une encyclopédie supprimée n’est plus téléchargée automatiquement.</p>
+  <div class="section famille-contenus">
+    <h2 data-en="What takes up space">Ce qui occupe la place</h2>
+    <div class="groupe" id="liste-fichiers"></div>
+    <div class="groupe" style="border-top:1px solid var(--trait)">
+      <div class="ligne colonne"><p class="note explique" data-en="A deleted encyclopedia is no longer downloaded automatically.">Une encyclopédie supprimée n’est plus téléchargée automatiquement.</p></div>
+    </div>
+  </div>
+  </div>
 </section>
 
 <!-- ===== Energie ===== -->
 <section class="vue" id="vue-energie" hidden>
   <div class="entete"><button data-retour data-en="‹ Settings">‹ Paramètres</button></div>
   <h1 data-en="Energy">Énergie</h1>
-  <div class="groupe">
-    <div class="ligne">
-      <label class="nom" for="sobre"><span data-en="Low-power mode">Mode sobre</span><span class="sous" data-en="Lights off, slower processor, USB ports off.">Voyants éteints, processeur ralenti, prises USB coupées.</span></label>
-      <button class="aide-bouton" aria-controls="aide-sobre" aria-expanded="false" aria-label="Explication" data-en-aria="Explanation">?</button>
-      <input type="checkbox" class="interrupteur" id="sobre">
+  <!-- Refonte du 30/11/2026 : des cartes a bandeau (famille station), choix en selecteurs segmentes. -->
+  <div class="sections pages-reglages">
+  <div class="section famille-station">
+    <h2 data-en="Saving">Économie</h2>
+    <div class="groupe">
+      <div class="ligne"><label class="nom" for="sobre"><span data-en="Low-power mode">Mode sobre</span><span class="sous" data-en="Lights off, slower processor, USB ports off.">Voyants éteints, processeur ralenti, prises USB coupées.</span></label><button class="aide-bouton" aria-controls="aide-sobre" aria-expanded="false" aria-label="Explication" data-en-aria="Explanation">?</button><input type="checkbox" class="interrupteur" id="sobre"></div>
+      <div class="aide" id="aide-sobre"><div><p data-en="The station uses a little less power, so the battery lasts a little longer. In return, searching the encyclopedias is a bit slower and USB ports stop working (unless the radio or the station screen is turned on).">La station consomme un peu moins, la batterie tient donc un peu plus longtemps. En échange, la recherche dans les encyclopédies est un peu plus lente et les prises USB ne marchent plus (sauf si la radio ou l’écran de la station est activé).</p></div></div>
     </div>
-    <div class="aide" id="aide-sobre"><div><p data-en="The station uses a little less power, so the battery lasts a little longer. In return, searching the encyclopedias is a bit slower and USB ports stop working (unless the radio or the station screen is turned on).">La station consomme un peu moins, la batterie tient donc un peu plus longtemps. En échange, la recherche dans les encyclopédies est un peu plus lente et les prises USB ne marchent plus (sauf si la radio ou l’écran de la station est activé).</p></div></div>
   </div>
-  <h2 class="avec-aide"><span data-en="Automatic shutdown">Extinction automatique</span><button class="aide-bouton" aria-controls="aide-extinction" aria-expanded="false" aria-label="Explication" data-en-aria="Explanation">?</button></h2>
-  <div class="aide seule" id="aide-extinction"><div><p data-en="If nobody connects for that long, the station switches itself off to save the battery. To switch it back on, unplug the battery and plug it in again: it then starts with no shutdown planned.">Si personne ne se connecte pendant ce temps, la station s’éteint toute seule pour garder la batterie. Pour la rallumer, débranchez puis rebranchez la batterie : elle repart alors sans extinction prévue.</p></div></div>
-  <div class="groupe" id="choix-extinction">
-    <button class="ligne" data-minutes="0"><span class="nom" data-en="Never">Jamais</span><span class="coche">✓</span></button>
-    <button class="ligne" data-minutes="60"><span class="nom" data-en="After 1 hour without visitors">Après 1 h sans visiteur</span><span class="coche">✓</span></button>
-    <button class="ligne" data-minutes="120"><span class="nom" data-en="After 2 hours without visitors">Après 2 h sans visiteur</span><span class="coche">✓</span></button>
-    <button class="ligne" data-minutes="240"><span class="nom" data-en="After 4 hours without visitors">Après 4 h sans visiteur</span><span class="coche">✓</span></button>
-    <button class="ligne" data-minutes="480"><span class="nom" data-en="After 8 hours without visitors">Après 8 h sans visiteur</span><span class="coche">✓</span></button>
+  <div class="section famille-station">
+    <h2 class="avec-aide"><span data-en="Automatic shutdown">Extinction automatique</span><button class="aide-bouton" aria-controls="aide-extinction" aria-expanded="false" aria-label="Explication" data-en-aria="Explanation">?</button></h2>
+    <div class="aide seule" id="aide-extinction"><div><p data-en="If nobody connects for that long, the station switches itself off to save the battery. To switch it back on, unplug the battery and plug it in again: it then starts with no shutdown planned.">Si personne ne se connecte pendant ce temps, la station s’éteint toute seule pour garder la batterie. Pour la rallumer, débranchez puis rebranchez la batterie : elle repart alors sans extinction prévue.</p></div></div>
+    <div class="groupe" id="choix-extinction">
+      <button class="ligne" data-minutes="0"><span class="nom" data-en="Never">Jamais</span><span class="coche">✓</span></button>
+      <button class="ligne" data-minutes="60"><span class="nom" data-en="After 1 hour without visitors">Après 1 h sans visiteur</span><span class="coche">✓</span></button>
+      <button class="ligne" data-minutes="120"><span class="nom" data-en="After 2 hours without visitors">Après 2 h sans visiteur</span><span class="coche">✓</span></button>
+      <button class="ligne" data-minutes="240"><span class="nom" data-en="After 4 hours without visitors">Après 4 h sans visiteur</span><span class="coche">✓</span></button>
+      <button class="ligne" data-minutes="480"><span class="nom" data-en="After 8 hours without visitors">Après 8 h sans visiteur</span><span class="coche">✓</span></button>
   </div>
-  <p class="note" id="note-extinction"></p>
+    <div class="groupe" style="border-top:1px solid var(--trait)">
+      <div class="ligne colonne"><p class="note explique" id="note-extinction"></p></div>
+    </div>
+  </div>
+  </div>
 </section>
 
 <!-- ===== Ecran et clavier branches sur la station (etape 11, la « mallette ») ===== -->
@@ -712,17 +826,24 @@ addEventListener('pageshow', function (e) { if (e.persisted) document.querySelec
   <div class="entete"><button data-retour data-en="‹ Settings">‹ Paramètres</button></div>
   <h1 class="avec-aide-titre"><span data-en="Screen and keyboard">Écran et clavier</span><button class="aide-bouton" aria-controls="aide-ecran" aria-expanded="false" aria-label="Explication" data-en-aria="Explanation">?</button></h1>
   <div class="aide seule" id="aide-ecran"><div><p data-en="A screen (HDMI, or the official touch screen) and a USB keyboard plugged into the station show its pages full screen: messages, radio, encyclopedias, without a phone. The screen goes to sleep by itself and wakes up with a touch or a key.">Un écran (HDMI, ou l’écran tactile officiel) et un clavier USB branchés sur la station affichent ses pages en plein écran : messages, radio, encyclopédies, sans téléphone. L’écran se met en veille tout seul et se rallume d’un toucher ou d’une touche.</p></div></div>
+  <!-- Refonte du 30/11/2026 : des cartes a bandeau (famille station), choix en selecteurs segmentes. -->
+  <div class="sections pages-reglages">
   <p class="note" id="ecran-absent" hidden data-en="Not installed yet: run step 11 on the station (sudo bash 11-ecran-local.sh, internet needed).">Pas encore installé : lancez l’étape 11 sur la station (sudo bash 11-ecran-local.sh, avec internet).</p>
-  <div class="groupe">
-    <div class="ligne"><label class="nom" for="ecran-active" data-en="Turned on">Activé</label><input type="checkbox" class="interrupteur" id="ecran-active"></div>
+  <div class="section famille-station">
+    <h2 data-en="Screen and keyboard">Écran et clavier</h2>
+    <div class="groupe">
+      <div class="ligne"><label class="nom" for="ecran-active" data-en="Turned on">Activé</label><input type="checkbox" class="interrupteur" id="ecran-active"></div>
+      <div class="ligne colonne"><span class="nom"><span data-en="Screen goes to sleep after">Mise en veille de l’écran après</span></span><div class="puces segment" id="ecran-veille" role="group" aria-label="Mise en veille de l’écran après"></div></div>
+      <div class="ligne colonne"><p class="note explique" data-en="On the station's screen, the administrator password is asked once, then remembered for 90 days. Two round buttons, bottom left, replace the browser's: Back and Home.">Sur l’écran de la station, le mot de passe de l’administrateur est demandé une fois, puis retenu 90 jours. Deux boutons ronds, en bas à gauche, remplacent ceux d’un navigateur : Retour et Accueil.</p></div>
+    </div>
   </div>
-  <h2 data-en="Screen goes to sleep after">Mise en veille de l’écran après</h2>
-  <div class="puces" id="ecran-veille"></div>
-  <p class="note" data-en="On the station's screen, the administrator password is asked once, then remembered for 90 days. Two round buttons, bottom left, replace the browser's: Back and Home.">Sur l’écran de la station, le mot de passe de l’administrateur est demandé une fois, puis retenu 90 jours. Deux boutons ronds, en bas à gauche, remplacent ceux d’un navigateur : Retour et Accueil.</p>
-  <h2 class="avec-aide"><span data-en="Small e-ink screen">Petit écran e-ink</span><button class="aide-bouton" aria-controls="aide-eink" aria-expanded="false" aria-label="Explication" data-en-aria="Explanation">?</button></h2>
-  <div class="aide seule" id="aide-eink"><div><p data-en="The small paper-like screen fitted on the station: the QR code to join the Wi-Fi, radio messages, and “Station switched off”. Turn it off if it is not fitted, for example when it does not fit in the case.">Le petit écran façon papier posé sur la station : le QR code pour rejoindre le wifi, les messages radio et « Station éteinte ». Désactivez-le s’il n’est pas branché, par exemple quand il ne rentre pas dans le boîtier.</p></div></div>
-  <div class="groupe">
-    <div class="ligne"><label class="nom" for="eink-active" data-en="Turned on">Activé</label><input type="checkbox" class="interrupteur" id="eink-active"></div>
+  <div class="section famille-station">
+    <h2 class="avec-aide"><span data-en="Small e-ink screen">Petit écran e-ink</span><button class="aide-bouton" aria-controls="aide-eink" aria-expanded="false" aria-label="Explication" data-en-aria="Explanation">?</button></h2>
+    <div class="aide seule" id="aide-eink"><div><p data-en="The small paper-like screen fitted on the station: the QR code to join the Wi-Fi, radio messages, and “Station switched off”. Turn it off if it is not fitted, for example when it does not fit in the case.">Le petit écran façon papier posé sur la station : le QR code pour rejoindre le wifi, les messages radio et « Station éteinte ». Désactivez-le s’il n’est pas branché, par exemple quand il ne rentre pas dans le boîtier.</p></div></div>
+    <div class="groupe">
+      <div class="ligne"><label class="nom" for="eink-active" data-en="Turned on">Activé</label><input type="checkbox" class="interrupteur" id="eink-active"></div>
+    </div>
+  </div>
   </div>
 </section>
 
@@ -731,12 +852,18 @@ addEventListener('pageshow', function (e) { if (e.persisted) document.querySelec
   <div class="entete"><button data-retour data-en="‹ Settings">‹ Paramètres</button></div>
   <h1 class="avec-aide-titre"><span data-en="Station health">État de la station</span><button class="aide-bouton" aria-controls="aide-sante" aria-expanded="false" aria-label="Explication" data-en-aria="Explanation">?</button></h1>
   <div class="aide seule" id="aide-sante"><div><p data-en="Above 80 °C the station slows down to cool off: give it some shade and air. If the power has been too low, the battery or its cable is too weak: the station may switch off by itself.">Au-delà de 80 °C, la station ralentit pour refroidir : mettez-la à l’ombre et à l’air. Si l’alimentation a été trop faible, la batterie ou son câble sont trop justes : la station peut s’éteindre seule.</p></div></div>
-  <div class="groupe">
-    <div class="ligne"><span class="nom" data-en="Temperature">Température</span><span class="valeur" id="sante-temperature">…</span></div>
-    <div class="ligne"><span class="nom" data-en="Power supply">Alimentation</span><span class="valeur" id="sante-tension">…</span></div>
-    <div class="ligne" id="ligne-batterie" hidden><span class="nom"><span data-en="Batteries">Accus</span><span class="sous" id="sante-batterie-sous"></span></span><span class="valeur" id="sante-batterie">…</span></div>
-    <div class="ligne"><span class="nom" data-en="Switched on for">Allumée depuis</span><span class="valeur" id="sante-allumee">…</span></div>
-    <div class="ligne"><span class="nom" data-en="People connected">Personnes connectées</span><span class="valeur" id="sante-personnes">…</span></div>
+  <!-- Refonte du 30/11/2026 : des cartes a bandeau (famille station), choix en selecteurs segmentes. -->
+  <div class="sections pages-reglages">
+  <div class="section famille-station">
+    <h2 data-en="Readings">Mesures</h2>
+    <div class="groupe">
+      <div class="ligne"><span class="nom" data-en="Temperature">Température</span><span class="valeur" id="sante-temperature">…</span></div>
+      <div class="ligne"><span class="nom" data-en="Power supply">Alimentation</span><span class="valeur" id="sante-tension">…</span></div>
+      <div class="ligne" id="ligne-batterie" hidden><span class="nom"><span data-en="Batteries">Accus</span><span class="sous" id="sante-batterie-sous"></span></span><span class="valeur" id="sante-batterie">…</span></div>
+      <div class="ligne"><span class="nom" data-en="Switched on for">Allumée depuis</span><span class="valeur" id="sante-allumee">…</span></div>
+      <div class="ligne"><span class="nom" data-en="People connected">Personnes connectées</span><span class="valeur" id="sante-personnes">…</span></div>
+    </div>
+  </div>
   </div>
 </section>
 
@@ -745,32 +872,42 @@ addEventListener('pageshow', function (e) { if (e.persisted) document.querySelec
   <div class="entete"><button data-retour data-en="‹ Settings">‹ Paramètres</button></div>
   <h1 class="avec-aide-titre"><span data-en="Backup">Sauvegarde</span><button class="aide-bouton" aria-controls="aide-sauvegarde" aria-expanded="false" aria-label="Explication" data-en-aria="Explanation">?</button></h1>
   <div class="aide seule" id="aide-sauvegarde"><div><p data-en="Every day the station keeps a copy of its settings: password, messages, welcome board, known Wi-Fi networks. Download it and keep it safe: it brings everything back after a reinstall. Encyclopedias and books are not included.">Chaque jour, la station garde une copie de ses réglages : mot de passe, messages, panneau d’accueil, wifis connus. Téléchargez-la et rangez-la : elle remet tout en place après une réinstallation. Les encyclopédies et les livres n’y sont pas.</p></div></div>
-  <div class="groupe">
-    <div class="ligne"><span class="nom" data-en="Last backup">Dernière sauvegarde</span><span class="valeur" id="sauvegarde-date">…</span></div>
+  <!-- Refonte du 30/11/2026 : des cartes a bandeau (famille systeme), choix en selecteurs segmentes. -->
+  <div class="sections pages-reglages">
+  <div class="section famille-systeme">
+    <h2 data-en="Daily backup">Sauvegarde quotidienne</h2>
+    <div class="groupe">
+      <div class="ligne"><span class="nom" data-en="Last backup">Dernière sauvegarde</span><span class="valeur" id="sauvegarde-date">…</span></div>
+      <div class="ligne colonne"><a class="bouton" id="bouton-telecharger" hidden data-en="Download">Télécharger</a><button class="bouton secondaire" id="bouton-sauvegarder" data-en="Back up now">Sauvegarder maintenant</button><div class="suivi" id="suivi-sauvegarde" hidden aria-live="polite"></div><p class="note explique" data-en="The file contains your Wi-Fi passwords: keep it private.">Le fichier contient vos mots de passe wifi : gardez-le pour vous.</p></div>
+    </div>
   </div>
-  <a class="bouton" id="bouton-telecharger" hidden data-en="Download">Télécharger</a>
-  <button class="bouton secondaire" id="bouton-sauvegarder" data-en="Back up now">Sauvegarder maintenant</button>
-  <div class="suivi" id="suivi-sauvegarde" hidden aria-live="polite"></div>
-  <p class="note" data-en="The file contains your Wi-Fi passwords: keep it private.">Le fichier contient vos mots de passe wifi : gardez-le pour vous.</p>
-
-  <h2 class="avec-aide"><span data-en="Restore a backup">Remettre une sauvegarde</span><button class="aide-bouton" aria-controls="aide-restaurer" aria-expanded="false" aria-label="Explication" data-en-aria="Explanation">?</button></h2>
-  <div class="aide seule" id="aide-restaurer"><div><p data-en="Choose a file downloaded here earlier. Its settings replace the current ones — including the Settings password, which becomes the one of that backup — then the station restarts. A file that isn't a station backup is refused and nothing changes.">Choisissez un fichier téléchargé ici auparavant. Ses réglages remplacent ceux d’aujourd’hui — y compris le mot de passe des Paramètres, qui redevient celui de cette sauvegarde — puis la station redémarre. Un fichier qui n’est pas une sauvegarde de la station est refusé, et rien ne change.</p></div></div>
-  <input type="file" id="fichier-restaurer" accept=".gz,.tar.gz,application/gzip,application/x-gzip" hidden>
-  <button class="bouton secondaire" id="bouton-choisir" data-en="Choose a backup file">Choisir un fichier de sauvegarde</button>
-  <button class="bouton" id="bouton-restaurer" hidden></button>
-  <p class="note" id="note-restaurer"></p>
+  <div class="section famille-systeme">
+    <h2 class="avec-aide"><span data-en="Restore a backup">Remettre une sauvegarde</span><button class="aide-bouton" aria-controls="aide-restaurer" aria-expanded="false" aria-label="Explication" data-en-aria="Explanation">?</button></h2>
+    <div class="aide seule" id="aide-restaurer"><div><p data-en="Choose a file downloaded here earlier. Its settings replace the current ones — including the Settings password, which becomes the one of that backup — then the station restarts. A file that isn't a station backup is refused and nothing changes.">Choisissez un fichier téléchargé ici auparavant. Ses réglages remplacent ceux d’aujourd’hui — y compris le mot de passe des Paramètres, qui redevient celui de cette sauvegarde — puis la station redémarre. Un fichier qui n’est pas une sauvegarde de la station est refusé, et rien ne change.</p></div></div>
+    <div class="groupe">
+      <div class="ligne colonne"><input type="file" id="fichier-restaurer" accept=".gz,.tar.gz,application/gzip,application/x-gzip" hidden><button class="bouton secondaire" id="bouton-choisir" data-en="Choose a backup file">Choisir un fichier de sauvegarde</button><button class="bouton" id="bouton-restaurer" hidden></button><p class="note explique" id="note-restaurer"></p></div>
+    </div>
+  </div>
+  </div>
 </section>
 
 <!-- ===== Mot de passe ===== -->
 <section class="vue" id="vue-motdepasse" hidden>
   <div class="entete"><button data-retour data-en="‹ Settings">‹ Paramètres</button></div>
   <h1 data-en="Password">Mot de passe</h1>
-  <form id="form-mdp">
-    <input class="champ" id="ancien" type="password" placeholder="Mot de passe actuel" data-en-ph="Current password" autocomplete="current-password">
-    <input class="champ" id="nouveau" type="password" placeholder="Nouveau mot de passe" data-en-ph="New password" autocomplete="new-password">
+  <!-- Refonte du 30/11/2026 : des cartes a bandeau (famille systeme), choix en selecteurs segmentes. -->
+  <div class="sections pages-reglages">
+  <div class="section famille-systeme">
+    <h2 data-en="Change the password">Changer le mot de passe</h2>
+    <div class="groupe">
+      <div class="ligne colonne"><form id="form-mdp">
+    <label for="ancien" data-en="Current password">Mot de passe actuel</label><input class="champ" id="ancien" type="password" placeholder="Mot de passe actuel" data-en-ph="Current password" autocomplete="current-password">
+    <label for="nouveau" data-en="New password">Nouveau mot de passe</label><input class="champ" id="nouveau" type="password" placeholder="Nouveau mot de passe" data-en-ph="New password" autocomplete="new-password">
     <button class="bouton" data-en="Change password">Changer le mot de passe</button>
-  </form>
-  <p class="note" id="note-mdp" data-en="It protects the settings and adding files.">Il protège les paramètres et l’ajout de fichiers.</p>
+  </form><p class="note explique" id="note-mdp" data-en="It protects the settings and adding files.">Il protège les paramètres et l’ajout de fichiers.</p></div>
+    </div>
+  </div>
+  </div>
 </section>
 
 </main>

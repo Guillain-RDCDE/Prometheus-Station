@@ -378,8 +378,20 @@ const PAGES = [
       return [await p.verif(vrai(`!document.getElementById('mesh-attenuer').checked && document.getElementById('mesh-masquer').checked`, 'option éteinte d’un toucher (la station l’a enregistrée : la page relue la garde éteinte)'))];
     } },
   { nom: 'parametres radio (nuit)', url: '/parametres/#radio', theme: 'nuit', capture: 'parametres-radio-nuit.png', attente: 2000 },
+  { nom: 'parametres : toutes les pages en cartes', url: '/parametres/', attente: 2000,
+    verifs: [vrai(`(() => { const f = []; document.querySelectorAll('section.vue:not(#vue-accueil)').forEach(v => { [...v.children].forEach(c => { if (!c.matches('.entete, h1, .aide.seule, .pages-reglages, script, #ecran-absent')) f.push(v.id + ' > ' + c.tagName + '.' + c.className); }); if (!v.querySelector('.pages-reglages .section h2')) f.push(v.id + ' sans carte'); }); return f.length ? f.join(' | ') : ''; })() == ''`, 'chaque page des Paramètres : rien hors des cartes (titre, choix, champ, bouton, note)'),
+      vrai(`[...document.querySelectorAll('.pages-reglages .puces:not(.cases):not(.choix-multiples)')].every(z => z.classList.contains('segment'))`, 'chaque choix unique est un sélecteur segmenté')] },
+  { nom: 'parametres énergie (note vide)', url: '/parametres/#energie', attente: 1800,
+    gestes: async p => {
+      await p.eval(`document.getElementById('note-extinction').textContent = ''`); await attendre(100);
+      return [await p.verif(vrai(`document.getElementById('note-extinction').closest('.groupe').getBoundingClientRect().height < 1`, 'une note vide (extinction « Jamais ») ne laisse pas de ligne vide'))];
+    } },
+  { nom: 'parametres annonce (pages en cartes, nuit)', url: '/parametres/#annonce', theme: 'nuit', capture: 'parametres-annonce-nuit.png', attente: 1800,
+    verifs: [vrai(`document.querySelector('#annonce-couleur .choisie') && document.querySelector('#annonce-vitesse .choisie') && getComputedStyle(document.querySelector('#annonce-couleur .choisie')).backgroundColor !== getComputedStyle(document.querySelector('#annonce-couleur')).backgroundColor`, 'les choix de l’annonce : le choix en service ressort')] },
+  { nom: 'parametres entraide (choix multiples)', url: '/parametres/#entraide', attente: 1800,
+    verifs: [vrai(`document.querySelectorAll('#entraide-categories .puce.choisie').length == 9 && document.querySelector('#entraide-duree .choisie')`, 'catégories cochées et durée en service')] },
   { nom: 'parametres radio (grand écran)', url: '/parametres/#radio', largeur: 1360, attente: 2000,
-    verifs: [vrai(`getComputedStyle(document.querySelector('.reglages-radio')).display == 'block' && [...document.querySelectorAll('#vue-radio .segment')].every(z => { const b = [...z.children].map(x => x.getBoundingClientRect().top); return Math.max(...b) - Math.min(...b) < 2; })`, 'grand écran : une seule colonne, chaque sélecteur sur une seule ligne')] },
+    verifs: [vrai(`getComputedStyle(document.querySelector('#vue-radio .pages-reglages')).display == 'block' && [...document.querySelectorAll('#vue-radio .segment')].every(z => { const b = [...z.children].map(x => x.getBoundingClientRect().top); return Math.max(...b) - Math.min(...b) < 2; })`, 'grand écran : une seule colonne, chaque sélecteur sur une seule ligne')] },
   { nom: 'affiche', url: '/parametres/affiche.html', attente: 1200 },
   // ----- Section Mesh
   // ----- Radio (refonte du 29/11/2026) : accueil simple par defaut, avance seulement par le reglage mesh.avance

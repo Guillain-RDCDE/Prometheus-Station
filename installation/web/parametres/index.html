@@ -156,6 +156,14 @@ addEventListener('pageshow', function (e) { if (e.persisted) document.querySelec
   .section .icone, .action .icone { --c: var(--f); }
   .action[data-vue="annonce"], .action[data-vue="messages"] { --f: #e8590c; } .action[data-vue="energie"] { --f: #1c7ed6; }
   .sections .groupe { border: 0; border-radius: 0; box-shadow: none; }
+  /* Les 4 familles de l'accueil se deplient (01/12/2026) : fermees par defaut, un « + » dans le bandeau les ouvre */
+  .sections details.section > summary { list-style: none; cursor: pointer; -webkit-user-select: none; user-select: none; }
+  .sections details.section > summary::-webkit-details-marker { display: none; }
+  .sections details.section > summary h2 { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .sections details.section:not([open]) > summary h2 { border-bottom: 0; }
+  .sections details.section > summary h2::after { content: "+"; flex: none; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; font-weight: 600; line-height: 1; letter-spacing: 0; background: color-mix(in srgb, var(--f, var(--accent)) 15%, var(--carte)); }
+  .sections details.section[open] > summary h2::after { content: "−"; }
+  .sections details.section > summary:focus-visible { outline: 2px solid var(--f, var(--accent)); outline-offset: -2px; }
   /* La valeur a droite devient une pastille : verte (en marche), grise (eteint), orange (a regarder) */
   .ligne .valeur { font-size: .8rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--trait); color: var(--gris); max-width: 42%; }
   .ligne .valeur:empty { display: none; }
@@ -316,8 +324,8 @@ addEventListener('pageshow', function (e) { if (e.persisted) document.querySelec
   <label class="recherche-reglage"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="chercher" placeholder="Chercher un réglage : wifi, balise, sauvegarde…" data-en-ph="Find a setting: Wi-Fi, beacon, backup…" autocomplete="off"></label>
   <p class="note" id="rien-trouve" hidden data-en="No setting matches.">Aucun réglage ne correspond.</p>
   <div class="sections">
-  <div class="section famille-visiteurs" data-section>
-    <h2 data-en="For visitors">Pour les visiteurs</h2>
+  <details class="section famille-visiteurs" data-section>
+    <summary><h2 data-en="For visitors">Pour les visiteurs</h2></summary>
     <div class="groupe">
     <button class="ligne" data-vue="urgence" data-mots="urgence secours 112 emergency">
       <span class="icone" style="--c:var(--rouge-urgence)"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
@@ -348,9 +356,9 @@ addEventListener('pageshow', function (e) { if (e.persisted) document.querySelec
       <span class="nom"><span data-en="Poster to print">Affiche à imprimer</span><span class="resume" data-en="The Wi-Fi QR code, for a door or a tree">Le QR code du wifi, pour une porte ou un arbre</span></span><span class="chevron">›</span>
     </a>
     </div>
-  </div>
-  <div class="section famille-station" data-section>
-    <h2 data-en="Station">Station</h2>
+  </details>
+  <details class="section famille-station" data-section>
+    <summary><h2 data-en="Station">Station</h2></summary>
     <div class="groupe">
     <button class="ligne" data-vue="energie" data-mots="energie batterie accus sobre extinction power battery">
       <span class="icone"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2"/><path d="M6 10v4M9.5 10v4"/></svg></span>
@@ -373,9 +381,9 @@ addEventListener('pageshow', function (e) { if (e.persisted) document.querySelec
       <span class="nom"><span data-en="Station health">État de la station</span><span class="resume" data-en="Temperature, power, batteries, people connected">Température, alimentation, accus, connectés</span></span><span class="valeur" id="val-sante">…</span><span class="chevron">›</span>
     </button>
     </div>
-  </div>
-  <div class="section famille-contenus" data-section>
-    <h2 data-en="Content">Contenus</h2>
+  </details>
+  <details class="section famille-contenus" data-section>
+    <summary><h2 data-en="Content">Contenus</h2></summary>
     <div class="groupe">
     <button class="ligne" data-vue="contenus" data-mots="encyclopedies wikipedia kiwix zim mise a jour">
       <span class="icone"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span>
@@ -394,9 +402,9 @@ addEventListener('pageshow', function (e) { if (e.persisted) document.querySelec
       <span class="nom"><span data-en="Storage">Stockage</span><span class="resume" data-en="What fills the card, and deleting it">Ce qui occupe la carte, et le supprimer</span></span><span class="valeur" id="val-stockage">…</span><span class="chevron">›</span>
     </button>
     </div>
-  </div>
-  <div class="section famille-systeme" data-section>
-    <h2 data-en="System and security">Système et sécurité</h2>
+  </details>
+  <details class="section famille-systeme" data-section>
+    <summary><h2 data-en="System and security">Système et sécurité</h2></summary>
     <div class="groupe">
     <button class="ligne" data-vue="logiciels" data-mots="logiciels mise a jour systeme software update">
       <span class="icone"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg></span>
@@ -423,7 +431,7 @@ addEventListener('pageshow', function (e) { if (e.persisted) document.querySelec
       <span class="nom"><span data-en="Erase what visitors wrote">Effacer les écrits des visiteurs</span><span class="resume" data-en="Messages, loved ones, mutual aid — never the settings">Messages, proches, entraide — jamais les réglages</span></span><span class="valeur" id="val-effacer">…</span><span class="chevron">›</span>
     </button>
     </div>
-  </div>
+  </details>
   </div>
   <div class="actions-station">
     <button class="bouton redemarrer" id="bouton-redemarrer-station" data-en="Restart">Redémarrer</button>
@@ -1681,6 +1689,9 @@ $('chercher').addEventListener('input', function () {
       l.hidden = !ok; vu = vu || ok;
     });
     sec.hidden = !vu; rien = rien && !vu;
+    // Une recherche ouvre les familles ou elle trouve ; recherche effacee : chacune revient comme on l'avait laissee
+    if (q) { if (sec.dataset.ouvert === undefined) sec.dataset.ouvert = sec.open ? '1' : ''; sec.open = true; }
+    else if (sec.dataset.ouvert !== undefined) { sec.open = sec.dataset.ouvert === '1'; delete sec.dataset.ouvert; }
   });
   $('rien-trouve').hidden = !rien;
 });

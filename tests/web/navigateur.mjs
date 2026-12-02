@@ -334,7 +334,15 @@ const PAGES = [
       vrai(`/allumée depuis 2 j 8 h/.test(${txt('#etat-texte')})`, 'durée d’allumage « 2 j 8 h »'),
       vrai(`/extinction 2 h/.test(${txt('#val-energie')}) && /Extinction dans 2 h si/.test(${txt('#note-extinction')})`, 'extinction « 2 h » (7170 s : plus « 1 h 60 »)')] },
   { nom: 'parametres accueil (neutre, mobile)', url: '/parametres/', largeur: 400, capture: 'parametres-accueil-neutre.png', attente: 3000,
-    verifs: [vrai(`${txt('#val-radio')} === 'Prometheus 7a3c'`, 'la ligne Radio donne le nom de la radio'), vrai(`${txt('#tuile-radio .tuile-chiffre')} === 'En marche'`, 'tuile Radio « En marche »')] },
+    verifs: [vrai(`${txt('#val-radio')} === 'Prometheus 7a3c'`, 'la ligne Radio donne le nom de la radio'), vrai(`${txt('#tuile-radio .tuile-chiffre')} === 'En marche'`, 'tuile Radio « En marche »'),
+      vrai(`document.querySelectorAll('#vue-accueil details.section[data-section]:not([open])').length === 4`, 'les 4 familles fermées par défaut')] },
+  { nom: 'parametres accueil : une recherche ouvre la famille trouvée', url: '/parametres/', attente: 1500,
+    gestes: async p => {
+      await p.eval(`(() => { const i = document.getElementById('chercher'); i.value = 'sauvegarde'; i.dispatchEvent(new Event('input')); })()`);
+      const ouvert = await p.verif(vrai(`document.querySelector('.famille-systeme').open && document.querySelectorAll('#vue-accueil details.section:not([hidden])').length === 1`, 'la recherche ouvre « Système et sécurité », seule visible'));
+      await p.eval(`(() => { const i = document.getElementById('chercher'); i.value = ''; i.dispatchEvent(new Event('input')); })()`);
+      return ouvert.concat(await p.verif(vrai(`document.querySelectorAll('#vue-accueil details.section[data-section]:not([open])').length === 4`, 'recherche effacée : les 4 familles refermées')));
+    } },
   { nom: 'parametres stockage (nuit)', url: '/parametres/#stockage', theme: 'nuit', largeur: 1100, capture: 'parametres-stockage-nuit.png', attente: 2000,
     verifs: [remplis(['#legende-place small', '#liste-fichiers .sous', '#sauvegarde-date']), vrai(`/127 Go/.test(${txt('#legende-place')})`, 'taille « 127 Go »'),
       vrai(`/3 Ko/.test(${txt('#sauvegarde-date')})`, 'sauvegarde « 3 Ko »')],

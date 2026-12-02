@@ -160,49 +160,6 @@ table.tableau th { text-align: left; font-weight: 600; color: var(--gris); borde
 table.tableau td { border-bottom: 1px solid var(--trait); padding: 7px 4px; overflow-wrap: anywhere; }
 table.tableau td.n, table.tableau th.n { text-align: right; }
 
-/* Messages : trajet d'un message MeshCore (Parametres > Mesh > Trajet des messages) */
-.plus { font: inherit; font-size: .75rem; color: var(--gris); background: none; border: 1px solid var(--trait); border-radius: 4px; padding: 0 6px; margin-left: 8px; cursor: pointer; }
-.plus:hover, .plus[aria-expanded="true"] { color: var(--accent); border-color: var(--accent); }
-.trajet { margin-top: 10px; border: 1px solid var(--trait); border-radius: 8px; padding: 14px; display: grid; grid-template-columns: minmax(0, 380px) 1fr; gap: 14px 18px; }
-.trajet .titre { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: .95rem; }
-.trajet .titre span { color: var(--gris); font-size: .85rem; }
-.trajet .aide { grid-column: 1 / -1; margin: 0; font-size: .85rem; }
-.trajet svg { display: block; width: 100%; height: auto; background: var(--fond); border-radius: 6px; }
-.trajet svg text { font-size: 9px; fill: var(--gris); }
-.trajet svg .ligne-trajet { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; }
-.trajet svg .trou { fill: none; stroke: var(--pale); stroke-width: 1.2; stroke-dasharray: 3 3; }
-.trajet svg .relais { fill: var(--carte); stroke: var(--accent); stroke-width: 1.5; }
-.trajet svg .dernier { fill: var(--accent); }
-.trajet svg .echelle { stroke: var(--encre); stroke-width: 1.5; }
-.trajet svg { background: #dbe7f1; }
-.trajet svg .mer { fill: #dbe7f1; }
-.trajet svg .fond path { stroke-linejoin: round; stroke-linecap: round; }
-.trajet svg .c-terres { fill: #f4f1e9; stroke: #f4f1e9; stroke-width: .6; }
-.trajet svg .c-lacs { fill: #dbe7f1; stroke: #dbe7f1; stroke-width: .5; }
-.trajet svg .c-cotes { stroke: #9aaab8; stroke-width: .8; }
-.trajet svg .c-frontieres { stroke: #a8998a; stroke-width: .9; stroke-dasharray: 4 2 1 2; }
-.trajet svg .c-regions { stroke: #e0d8c8; stroke-width: .7; }
-.trajet svg .c-fleuves { stroke: #9cbcd9; stroke-width: .9; }
-.trajet svg .c-routes { stroke: #dcc29a; stroke-width: 1; }
-.trajet svg .ville { fill: #4b5563; stroke: #f4f1e9; stroke-width: .8; }
-.trajet svg .nom-ville { fill: #4b5563; paint-order: stroke; stroke: #f4f1e9; stroke-width: 2.6px; stroke-linejoin: round; }
-.trajet svg .nom-ville.grande { font-size: 10px; font-weight: 650; fill: #1f2937; }
-.trajet svg .nom-ville.moyenne { font-size: 8.5px; font-weight: 550; }
-.trajet svg .nom-ville.petite { font-size: 7.5px; }
-.trajet svg .lisere { stroke: #fff; stroke-width: 4; stroke-linecap: round; opacity: .85; }
-.trajet svg .attribution { font-size: 7.5px; fill: var(--pale); }
-.etapes { list-style: none; margin: 0; padding: 0; font-size: .86rem; }
-.etapes li { display: grid; grid-template-columns: 34px 1fr auto; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--trait); align-items: baseline; }
-.etapes li:last-child { border-bottom: 0; }
-.etapes .n { color: var(--pale); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
-.etapes .km { color: var(--gris); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.etapes .inconnu { color: var(--pale); }
-.etapes .ident { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .74rem; color: var(--pale); margin-left: 6px; }
-.etapes .mot { margin-left: 6px; }
-.etapes .fin b { color: var(--accent); }
-.trajet .note { grid-column: 1 / -1; color: var(--pale); font-size: .78rem; margin: 0; display: flex; gap: 6px 14px; flex-wrap: wrap; align-items: baseline; }
-@media (max-width: 640px) { .trajet { grid-template-columns: 1fr; } }
-
 /* Journal technique */
 .paquet { padding: 7px 2px; border-bottom: 1px solid var(--trait); font-size: .84rem; }
 .paquet .haut { display: flex; gap: 8px; flex-wrap: wrap; align-items: baseline; }

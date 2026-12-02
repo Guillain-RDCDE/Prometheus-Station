@@ -93,6 +93,21 @@ class Page(unittest.TestCase):
         self.assertEqual([(x['reseau'], x['raison']) for x in liste],
                          [('meshcore', 'avant : nom'), ('meshtastic', 'avant : canal 1')])
 
+    def test_trajet_des_messages_du_tableau(self):
+        # Le chemin vient du journal de la radio : meme texte, a 2 secondes pres ; rien pour les messages ecrits sur place
+        with open(os.path.join(aide.RADIO, 'journal.json'), 'w') as f:
+            json.dump([{'sens': 'recu', 'nom': 'Loin', 'texte': 'Bonjour', 'heure': 1000.4, 'sauts': 3, 'chemin': 'ec46d4', 'snr': -3},
+                       {'sens': 'recu', 'nom': 'Loin', 'texte': 'Bonjour', 'heure': 5000.0, 'sauts': 1, 'chemin': 'aa', 'snr': 2},
+                       {'sens': 'recu', 'nom': 'Voisin', 'texte': 'Direct', 'heure': 1000.0, 'sauts': 0, 'chemin': ''},
+                       {'sens': 'emis', 'texte': 'Bonjour', 'heure': 1000.0}], f)
+        m = admin.avec_trajets([{'id': 'a', 'heure': 1000.9, 'nom': 'Loin', 'texte': 'Bonjour', 'radio': 'recu'},
+                                {'id': 'b', 'heure': 5001.0, 'nom': 'Loin', 'texte': 'Bonjour', 'radio': 'recu'},
+                                {'id': 'c', 'heure': 1000.0, 'nom': 'Voisin', 'texte': 'Direct', 'radio': 'recu'},
+                                {'id': 'd', 'heure': 1000.0, 'nom': 'Lucie', 'texte': 'Bonjour'},
+                                {'id': 'e', 'heure': 9000.0, 'nom': 'Loin', 'texte': 'Bonjour', 'radio': 'recu'}])
+        self.assertEqual([(x['id'], x.get('chemin'), x.get('sauts'), x.get('snr')) for x in m],
+                         [('a', 'ec46d4', 3, -3), ('b', 'aa', 1, 2), ('c', None, None, None), ('d', None, None, None), ('e', None, None, None)])
+
     def test_max_selon_le_reseau(self):
         with open(os.path.join(aide.RADIO, 'etat.json'), 'w') as f:
             json.dump({'etat': 'ok', 'reseau': 'meshcore'}, f)

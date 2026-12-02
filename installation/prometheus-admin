@@ -141,6 +141,30 @@ def lire_messages():
         return []
 
 
+def avec_trajets(messages):
+    """Les messages du tableau, avec le chemin de relais de ceux recus par radio (chemin, sauts, snr), pris dans le
+    journal de la radio : meme texte, a 2 secondes pres. Pour le bouton « + trajet » de la page Messages."""
+    par_texte = {}
+    for j in lire_json(os.path.join(RADIO, 'journal.json'), []):
+        if isinstance(j, dict) and j.get('sens') == 'recu' and j.get('chemin') and (j.get('sauts') or 0) > 0:
+            par_texte.setdefault(str(j.get('texte', ''))[:500], []).append(j)
+    sortie = []
+    for m in messages:
+        if m.get('radio') == 'recu':
+            for j in par_texte.get(m.get('texte', ''), []):
+                try:
+                    proche = abs(float(j.get('heure', 0)) - float(m.get('heure', 0))) <= 2
+                except (TypeError, ValueError):
+                    proche = False
+                if proche:
+                    m = dict(m, chemin=j['chemin'], sauts=j['sauts'])
+                    if isinstance(j.get('snr'), (int, float)):
+                        m['snr'] = j['snr']
+                    break
+        sortie.append(m)
+    return sortie
+
+
 def fusionner_radio():
     """Range dans le tableau ce que prometheus-radio a recu ou emis. A appeler sous VERROU."""
     recus = sorted(glob.glob(os.path.join(RADIO, 'recus', '*.json')))
@@ -655,7 +679,11 @@ class Admin(BaseHTTPRequestHandler):
             with VERROU:
                 fusionner_radio()
             admin = self.connecte()
-            return self.repondre(200, {'messages': lire_messages(), 'maintenant': time.time(),
+            messages = lire_messages()
+            # Le trajet des messages radio : seulement pour l'administrateur, et si le reglage est allume
+            if admin and reglages().get('mesh', {}).get('trajet') is True:
+                messages = avec_trajets(messages)
+            return self.repondre(200, {'messages': messages, 'maintenant': time.time(),
                                        'admin': admin, 'radio': etat_radio(admin)})
         if self.path == '/api/radio':
             return self.repondre(200, etat_radio(self.connecte()))

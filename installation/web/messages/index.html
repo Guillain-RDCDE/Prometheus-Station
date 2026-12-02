@@ -8,8 +8,10 @@
 <title data-en="Messages">Messages</title>
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="/trajet.css">
 <script src="/langue.js"></script>
 <script src="/commun.js"></script>
+<script src="/trajet.js"></script>
 <script src="/annonce.js"></script>
 <script>
 // Bouton « retour » : le navigateur reaffiche une page gardee en memoire ; on reprend les couleurs du moment
@@ -36,6 +38,8 @@ addEventListener('pageshow', function (e) { if (e.persisted) document.querySelec
   /* Une pastille de couleur par expediteur de message radio (reglage Parametres > Radio) */
   .puce-exp { align-self: center; flex: none; width: 10px; height: 10px; border-radius: 50%; margin-right: -4px; }
   .msg.entre-autres .puce-exp { opacity: .5; }
+  .entete-msg .plus { margin-left: 0; }
+  .msg.entre-autres .trajet { font-size: 1rem; }
   .texte-msg a.lien-texte { color: var(--accent); text-decoration: underline; overflow-wrap: anywhere; }
   .effacer { margin-left: auto; font: inherit; font-size: .8rem; color: var(--pale); background: none; border: 0; cursor: pointer; padding: 0 2px; }
   .effacer:hover { color: var(--rouge-urgence); }
@@ -183,6 +187,9 @@ function charger() {
       }
       var texte = document.createElement('div'); texte.className = 'texte-msg'; texteAvecLiens(texte, m.texte);
       msg.appendChild(tete); msg.appendChild(texte);
+      // Par ou le message est passe (MeshCore) : le meme bouton « + trajet » que sur Radio > Messages. La station
+      // ne donne le chemin qu'a l'administrateur connecte, et si le reglage « Trajet des messages » est allume.
+      if (m.chemin && m.sauts > 0) boutonTrajet(msg, tete, m);
       fil.appendChild(msg);
     });
     $('vide').hidden = messages.length > 0;
@@ -238,6 +245,7 @@ $('form').onsubmit = function (ev) {
 };
 
 var nomJamaisChoisi = true;
+trajetRedessiner = charger;
 try { nomJamaisChoisi = localStorage.getItem('nom') === null; nom = localStorage.getItem('nom') || ''; $('par-radio').checked = localStorage.getItem('par-radio') === '1'; } catch (e) {}
 afficherNom();
 charger();

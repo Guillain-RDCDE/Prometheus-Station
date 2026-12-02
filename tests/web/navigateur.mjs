@@ -107,7 +107,7 @@ function api(meth, u, corps) {
       { id: 'm2', nom: 'Lucie', texte: 'Quelqu’un a du lait pour bébé ?', heure: t - 600, radio: 'attente' }, { id: 'm1', nom: '', texte: 'Bonjour à tous', heure: t - 90000 },
       { id: 'm0', nom: 'Alice', texte: '@[Bob] tu me reçois ?', heure: t - 90100, radio: 'recu' },
       { id: 'm9', nom: 'Alice', texte: '@[prometheus 7A3C] bonjour la station', heure: t - 90200, radio: 'recu' },
-      { id: 'm8', nom: 'Bob', texte: 'Bien reçu', heure: t - 90300, radio: 'recu' }] }];
+      Object.assign({ id: 'm8', nom: 'Bob', texte: 'Bien reçu', heure: t - 90300, radio: 'recu' }, sc.messagesAdmin === true ? { chemin: 'ec46d45c2667', sauts: 3, snr: -3 } : {})] }];
     case '/api/messages/vider': return [200, { annules: 1 }];
     case '/api/registre': return meth === 'POST' ? [200, { id: 'f9', cle: 'k9' }] : [200, { active: true, lieu: true, admin: false, fiches: [
       { id: 'f1', type: 'sauf', nom: 'Marie Dupont', lieu: 'Gymnase', message: 'Je vais bien.', heure: t - 3600 },
@@ -297,7 +297,8 @@ const PAGES = [
     vrai(`getComputedStyle(document.querySelector('#fil .msg .puce-exp')).width === '10px'`, 'pastille de 10 px'),
     vrai(`getComputedStyle(document.querySelector('#fil .msg .puce-exp')).backgroundColor !== 'rgba(0, 0, 0, 0)'`, 'pastille colorée (les couleurs viennent de style.css)'),
     vrai(`!document.getElementById('filtre').hidden && [].map.call(document.getElementById('filtre-qui').options, function (o) { return o.textContent; }).join('|') === 'Tous les messages|Alice (2)|Bob (1)'`, 'le filtre du haut : tout le monde, puis les personnes, celle qui a le plus écrit d’abord'),
-    vrai(`${txt('#qui-texte')} === 'Votre prénom :'`, 'un visiteur n’a pas de nom par défaut')],
+    vrai(`${txt('#qui-texte')} === 'Votre prénom :'`, 'un visiteur n’a pas de nom par défaut'),
+    vrai(`document.querySelectorAll('#fil .plus').length === 0`, 'pas de bouton « + trajet » pour un visiteur')],
     gestes: async p => {
       const choisir = v => p.eval(`(function () { var s = document.getElementById('filtre-qui'); s.value = ${JSON.stringify(v)}; s.dispatchEvent(new Event('change')); })()`);
       await choisir('nom:Alice');
@@ -308,7 +309,14 @@ const PAGES = [
     } },
   { nom: 'messages (administrateur : le nom de la station par défaut)', url: '/messages/?depuis=parametres', scenario: { messagesAdmin: true },
     verifs: [vrai(`${txt('#qui-texte')} === 'Vous écrivez en tant que Prometheus 7a3c'`, 'l’administrateur écrit par défaut au nom de la station'),
-      vrai(`!document.getElementById('qui-changer').hidden && document.getElementById('nom').hidden`, 'le bouton « changer » reste là')] },
+      vrai(`!document.getElementById('qui-changer').hidden && document.getElementById('nom').hidden`, 'le bouton « changer » reste là'),
+      vrai(`document.querySelectorAll('#fil .plus').length === 1 && document.querySelector('#fil .plus').textContent === '+ trajet'`, 'un bouton « + trajet » sur le message radio passé par des relais')],
+    gestes: async p => {
+      await p.eval(`document.querySelector('#fil .plus').click()`);
+      return [await p.verif(vrai(`document.querySelectorAll('#fil .trajet:not([hidden]) .etapes li').length === 4`, 'trajet ouvert : 3 relais + la station')),
+        await p.verif(vrai(`document.querySelectorAll('#fil .trajet svg circle.relais').length === 2`, 'la carte du trajet')),
+        await p.verif(vrai(`getComputedStyle(document.querySelector('#fil .trajet')).display === 'grid'`, 'le panneau a ses styles (trajet.css)'))];
+    } },
   { nom: 'messages sans le grisé', url: '/messages/', scenario: { attenuer: false }, verifs: [vrai(`document.querySelectorAll('#fil .msg').length === 5 && !document.querySelector('#fil .entre-autres') && !document.querySelector('#fil .puce-exp') && document.getElementById('filtre').hidden`, 'réglages éteints : rien de grisé, aucune pastille, pas de filtre')] },
   { nom: 'ecran', url: '/ecran/', attente: 1500, verifs: [remplis(['#heure', '#date']),
     vrai(`[...document.querySelectorAll('.pave .info')].some(x => /Meshtastic/.test(x.textContent))`, 'l’état de la radio sur un pavé')] },

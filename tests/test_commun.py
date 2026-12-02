@@ -200,6 +200,16 @@ class UnSeulEndroit(unittest.TestCase):
             self.assertRegex(champs[2], r'^(-|[0-7]{4})$')
 
 
+class PagesInstallees(unittest.TestCase):
+    def test_chaque_script_et_style_commun_est_copie(self):
+        # Un fichier .js ou .css a la racine des pages que 03-wifi-accueil.sh ne copie pas manquerait a une station neuve
+        script = lire(os.path.join(INSTALLATION, '03-wifi-accueil.sh'))
+        web = os.path.join(INSTALLATION, 'web')
+        for f in sorted(os.listdir(web)):
+            if f.endswith(('.js', '.css')):
+                self.assertIn('"$ICI/web/%s"' % f, script, '%s n’est pas copié par 03-wifi-accueil.sh' % f)
+
+
 if __name__ == '__main__':
     unittest.main()
 

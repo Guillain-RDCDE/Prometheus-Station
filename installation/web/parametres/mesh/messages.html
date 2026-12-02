@@ -26,6 +26,10 @@
     <p class="erreur" id="erreur"></p>
   </form>
   <div class="puces" id="canaux"></div>
+  <div class="filtre-exp" id="filtre-exp" hidden>
+    <span class="puce-exp" aria-hidden="true" hidden></span>
+    <select id="filtre-exp-qui" aria-label="Voir les messages de" data-en-aria="Show messages from"></select>
+  </div>
   <p class="discret haut-liste leger-seul" data-en="Tap a message to reply, hide its sender or see its route.">Touchez un message pour répondre, masquer la personne ou voir son trajet.</p>
   <div class="lignes" id="journal"></div>
   <div class="complet-seul">
@@ -63,6 +67,8 @@ function attribuerCouleurs() {
 }
 // Le nom du canal sur chaque message : seulement s'il y en a plusieurs (en mode simple)
 var plusieursCanaux = false;
+var filtreExp = '';
+$('filtre-exp-qui').addEventListener('change', function () { filtreExp = this.value; afficherJournal(); });
 function afficherJournal() {
   attribuerCouleurs();
   var j = journal.slice().reverse(), canaux = (station.details || {}).canaux || [], vus = {};
@@ -80,6 +86,9 @@ function afficherJournal() {
     zc.appendChild(b);
   });
   var liste = j.filter(function (m) { return filtre === 'tout' || (filtre === 'direct' ? m.direct : !m.direct && 'c' + (m.canal || 0) === filtre); });
+  // Une seule personne (meme filtre que la page Messages des visiteurs) : parmi les messages du canal choisi
+  filtreExp = afficherFiltreExp($('filtre-exp'), liste.filter(function (m) { return m.sens === 'recu'; }).map(function (m) { return { cle: cleExp(m), nom: m.nom }; }), couleurs, filtreExp);
+  if (filtreExp) liste = liste.filter(function (m) { return m.sens === 'recu' && cleExp(m) === filtreExp; });
   var zone = $('journal'); zone.innerHTML = '';
   document.querySelector('.haut-liste').hidden = !liste.length;
   if (!liste.length) { zone.appendChild(el('p', 'rien', T('Aucun message radio pour l’instant.', 'No radio message yet.'))); return; }

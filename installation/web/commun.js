@@ -142,6 +142,32 @@ function couleursExpediteurs(cles) {
   });
   return couleurs;
 }
+// Le filtre « une seule personne » au-dessus d'une liste de messages radio : « Tous les messages » puis chaque
+// personne avec son nombre de messages (celles qui ont le plus ecrit d'abord), sa pastille a cote du choix.
+// zone : le bandeau .filtre-exp (un <select> et une .puce-exp) ; entrees : [{cle, nom}] des messages recus ;
+// couleurs : couleursExpediteurs() ou null (reglage eteint) ; choisi : la cle choisie ('' = tous).
+// Il n'apparait qu'avec les couleurs allumees et au moins deux personnes. Rend le choix (vide s'il ne vaut plus).
+function afficherFiltreExp(zone, entrees, couleurs, choisi) {
+  var compte = {}, noms = {};
+  entrees.forEach(function (e) { compte[e.cle] = (compte[e.cle] || 0) + 1; noms[e.cle] = e.nom || '?'; });
+  var cles = Object.keys(compte).sort(function (a, b) { return compte[b] - compte[a] || noms[a].localeCompare(noms[b]); });
+  var montre = !!couleurs && (cles.length > 1 || (!!choisi && !!compte[choisi]));
+  if (!montre || !compte[choisi]) choisi = '';
+  zone.hidden = !montre;
+  var s = zone.querySelector('select'), puce = zone.querySelector('.puce-exp');
+  var vu = LANGUE + '|' + cles.map(function (k) { return k + ':' + compte[k]; }).join('|');
+  if (vu !== zone.dataset.vu) {   // on ne refait la liste que si elle a change : elle peut etre ouverte sous le doigt
+    zone.dataset.vu = vu; s.innerHTML = '';
+    var o = document.createElement('option'); o.value = ''; o.textContent = T('Tous les messages', 'All messages'); s.appendChild(o);
+    cles.forEach(function (k) {
+      o = document.createElement('option'); o.value = k; o.textContent = noms[k] + ' (' + compte[k] + ')'; s.appendChild(o);
+    });
+  }
+  s.value = choisi;
+  puce.hidden = !choisi;
+  puce.className = 'puce-exp' + (choisi ? ' exp-' + couleurs[choisi] : '');
+  return choisi;
+}
 // Un message public adresse a quelqu'un d'autre : il commence par « @[Pseudo] » et ce pseudo n'est pas l'un des
 // noms de la station (sans tenir compte des majuscules). Sert a griser ces echanges (reglage mesh.attenuer),
 // sur toutes les pages qui montrent des messages radio.

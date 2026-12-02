@@ -125,3 +125,10 @@ a.logo-lien { display: block; }
 .exp-0 { background: #1c7ed6; } .exp-1 { background: #e8590c; } .exp-2 { background: #0ca678; } .exp-3 { background: #ae3ec9; }
 .exp-4 { background: #fab005; } .exp-5 { background: #e64980; } .exp-6 { background: #5f3dc4; } .exp-7 { background: #66a80f; }
 .exp-8 { background: #868e96; } .exp-9 { background: #9c6644; }
+
+/* Ne voir que les messages radio d'une personne : un choix qui reste en haut de l'ecran (les listes sont longues) */
+.filtre-exp { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 12px; padding: 8px 2px; background: var(--fond); border-bottom: 1px solid var(--trait); }
+.filtre-exp[hidden] { display: none; }
+.filtre-exp select { flex: 1; min-width: 0; max-width: 340px; font: inherit; font-size: .9rem; color: var(--encre); background: var(--carte); border: 1px solid var(--trait); border-radius: 8px; padding: 7px 10px; }
+.filtre-exp .puce-exp { flex: none; width: 10px; height: 10px; border-radius: 50%; }
+.filtre-exp .puce-exp[hidden] { display: none; }

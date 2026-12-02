@@ -506,6 +506,18 @@ const PAGES = [
     verifs: [vrai(`/SNR 6,5 dB/.test(${txt('#liste')}) && /HELTEC_V3/.test(${txt('#liste')})`, 'mode avancé : le SNR en dB et la carte')] },
   { nom: 'mesh messages (avancé)', url: '/parametres/mesh/messages.html', attente: 1500, scenario: { mesh: { avance: true, trajet: true, masquer: true, masques: [] } },
     verifs: [vrai(`/SNR -4,0 dB/.test(${txt('#journal')}) && [...document.querySelectorAll('#journal .actions-msg')].every(a => !a.hidden) && !document.querySelector('.haut-liste').offsetParent && /LongFast/.test(${txt('#journal')})`, 'mode avancé : la ligne du signal, les actions toujours visibles, le canal')] },
+  { nom: 'mesh messages (une seule personne)', url: '/parametres/mesh/messages.html', attente: 1500,
+    verifs: [vrai(`!document.getElementById('filtre-exp').hidden && document.getElementById('filtre-exp-qui').options[0].textContent === 'Tous les messages'`, 'le filtre « une seule personne » au-dessus du journal'),
+      vrai(`/^Tous les messages\\|.*Loin \\(2\\)/.test([].map.call(document.getElementById('filtre-exp-qui').options, function (o) { return o.textContent; }).join('|'))`, 'chaque personne avec son nombre de messages')],
+    gestes: async p => {
+      const choisir = v => p.eval(`(function () { var s = document.getElementById('filtre-exp-qui'); s.value = ${JSON.stringify(v)}; s.dispatchEvent(new Event('change')); })()`);
+      const avant = await p.eval(`document.querySelectorAll('#journal .ligne-m').length`);
+      await choisir('nom:Loin');
+      const un = await p.verif(vrai(`[].map.call(document.querySelectorAll('#journal .ligne-m .texte'), function (t) { return t.textContent; }).join('|') === 'Encore moi, meme chemin|Bonjour de loin'`, 'filtre sur Loin : ses 2 messages seulement'));
+      const puce = await p.verif(vrai(`/exp-\\d/.test(document.querySelector('#filtre-exp .puce-exp').className)`, 'sa pastille à côté du filtre'));
+      await choisir('');
+      return [un, puce, await p.verif(vrai(`document.querySelectorAll('#journal .ligne-m').length === ${avant}`, 'filtre retiré : tous les messages reviennent'))];
+    } },
   { nom: 'mesh messages', url: '/parametres/mesh/messages.html', capture: 'mesh-messages.png', attente: 1500,
     verifs: [vrai(`/Bonjour la station/.test(${txt('#journal')})`, 'le journal radio'),
       vrai(`document.querySelectorAll('#journal .plus').length === 2`, 'un bouton « + trajet » par message passé par des relais'),

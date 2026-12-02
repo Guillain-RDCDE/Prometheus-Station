@@ -33,6 +33,9 @@ addEventListener('pageshow', function (e) { if (e.persisted) document.querySelec
   /* Message radio adresse a quelqu'un d'autre (« @[Pseudo] ») : petit et pale (reglage Parametres > Radio) */
   .msg.entre-autres { padding: 8px 2px; }
   .msg.entre-autres .entete-msg b, .msg.entre-autres .texte-msg { color: var(--pale); font-weight: 400; font-size: .85rem; }
+  /* Une pastille de couleur par expediteur de message radio (reglage Parametres > Radio) */
+  .puce-exp { align-self: center; flex: none; width: 10px; height: 10px; border-radius: 50%; margin-right: -4px; }
+  .msg.entre-autres .puce-exp { opacity: .5; }
   .texte-msg a.lien-texte { color: var(--accent); text-decoration: underline; overflow-wrap: anywhere; }
   .effacer { margin-left: auto; font: inherit; font-size: .8rem; color: var(--pale); background: none; border: 0; cursor: pointer; padding: 0 2px; }
   .effacer:hover { color: var(--rouge-urgence); }
@@ -133,6 +136,8 @@ function charger() {
     var fil = $('fil'), basAvant = innerHeight + scrollY >= document.body.scrollHeight - 80;
     fil.innerHTML = '';
     var jourPrecedent = '';
+    var recus = messages.filter(function (m) { return m.radio === 'recu'; });
+    var couleurs = radio.couleurs ? couleursExpediteurs(recus.map(function (m) { return 'nom:' + (m.nom || '?'); })) : null;
     messages.forEach(function (m) {
       var jour = leJour(m.heure);
       if (jour !== jourPrecedent) {
@@ -147,6 +152,10 @@ function charger() {
       var b = document.createElement('b'); b.textContent = qui;
       // L'heure seule (la date est dans l'intertitre), et un mot discret si le message est passe par la radio
       var date = document.createElement('time'); date.className = 'date'; date.textContent = lHeure(m.heure);
+      if (couleurs && m.radio === 'recu') {
+        var pc = document.createElement('span'); pc.className = 'puce-exp exp-' + couleurs['nom:' + (m.nom || '?')];
+        pc.setAttribute('aria-hidden', 'true'); tete.appendChild(pc);
+      }
       tete.appendChild(b); tete.appendChild(date);
       if (m.radio) {
         var r = document.createElement('span'); r.className = 'signe-radio';

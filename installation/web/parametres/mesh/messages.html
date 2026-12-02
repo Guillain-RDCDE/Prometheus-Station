@@ -49,8 +49,7 @@ function nomCanal(i) {
   return c ? c.nom : T('Canal ', 'Channel ') + i;
 }
 // Couleur par expediteur (Parametres > Mesh) : une pastille devant le nom, toujours la meme pour la meme personne.
-// 10 couleurs ; donnees dans l'ordre d'arrivee, d'apres le nom (hachage), la suivante libre si deja prise : les
-// 10 premiers expediteurs ont chacun la leur, et un expediteur garde la sienne d'un rafraichissement a l'autre.
+// La regle (quelle couleur pour qui) est dans commun.js : couleursExpediteurs().
 var couleurs = null;
 function cleExp(m) { return m.de || 'nom:' + (m.nom || '?'); }
 function ajouterPuce(parent, m) {
@@ -60,18 +59,7 @@ function ajouterPuce(parent, m) {
 }
 function attribuerCouleurs() {
   if (!(station.mesh || {}).couleurs) { couleurs = null; return; }
-  var prises = {}, n = 0;
-  couleurs = {};
-  journal.forEach(function (m) {
-    if (m.sens !== 'recu') return;
-    var k = cleExp(m);
-    if (k in couleurs) return;
-    var h = 0;
-    for (var i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0;
-    var c = h % 10;
-    if (n < 10) while (prises[c]) c = (c + 1) % 10;
-    prises[c] = true; couleurs[k] = c; n++;
-  });
+  couleurs = couleursExpediteurs(journal.filter(function (m) { return m.sens === 'recu'; }).map(cleExp));
 }
 // Le nom du canal sur chaque message : seulement s'il y en a plusieurs (en mode simple)
 var plusieursCanaux = false;

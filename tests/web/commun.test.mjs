@@ -446,3 +446,14 @@ test('adresseAUnAutre : « @[Pseudo] » en tête, sauf si c’est la station (sa
   assert.equal(f('merci @[Bob]', ['Prometheus Station']), false);
   assert.equal(f(undefined, undefined), false);
 });
+
+test('couleursExpediteurs : la même personne garde sa couleur, les 10 premières en ont chacune une différente', () => {
+  const f = monde().ctx.couleursExpediteurs;
+  const dix = Array.from({ length: 10 }, (_, i) => 'nom:Personne ' + i);
+  const c = f(dix.concat(dix, ['nom:Onzième']));
+  assert.equal(new Set(dix.map(k => c[k])).size, 10);
+  assert.ok(c['nom:Onzième'] >= 0 && c['nom:Onzième'] <= 9);
+  const seul = f(['nom:Personne 3']);
+  assert.equal(f(['nom:Personne 3', 'nom:Autre', 'nom:Personne 3'])['nom:Personne 3'], seul['nom:Personne 3']);
+  assert.equal(Object.keys(f(undefined)).length, 0);
+});

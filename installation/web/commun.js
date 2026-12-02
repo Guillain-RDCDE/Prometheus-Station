@@ -127,6 +127,21 @@ function lienPropre(brut) {
     else return u;
   }
 }
+// Une couleur par expediteur (reglage mesh.couleurs) : 10 couleurs (.exp-0 a .exp-9 de style.css), donnees dans
+// l'ordre d'arrivee d'apres le nom (hachage), la suivante libre si deja prise : les 10 premiers expediteurs ont
+// chacun la leur, et un expediteur garde la sienne d'un rafraichissement a l'autre. cles : dans l'ordre d'arrivee.
+function couleursExpediteurs(cles) {
+  var couleurs = {}, prises = {}, n = 0;
+  (cles || []).forEach(function (k) {
+    if (k in couleurs) return;
+    var h = 0;
+    for (var i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0;
+    var c = h % 10;
+    if (n < 10) while (prises[c]) c = (c + 1) % 10;
+    prises[c] = true; couleurs[k] = c; n++;
+  });
+  return couleurs;
+}
 // Un message public adresse a quelqu'un d'autre : il commence par « @[Pseudo] » et ce pseudo n'est pas l'un des
 // noms de la station (sans tenir compte des majuscules). Sert a griser ces echanges (reglage mesh.attenuer),
 // sur toutes les pages qui montrent des messages radio.

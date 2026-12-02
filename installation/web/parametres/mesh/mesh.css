@@ -41,9 +41,6 @@ body.complet .leger-seul { display: none !important; }
 .ligne-m .texte { white-space: pre-wrap; overflow-wrap: break-word; margin-top: 2px; }
 .ligne-m .puce-exp, .ligne-masquee .puce-exp { align-self: center; flex: none; width: 10px; height: 10px; border-radius: 50%; margin-right: -4px; }
 /* Couleur par expediteur : des DONNEES (qui parle), pas des etats ; lisibles sur fond clair et sombre */
-.exp-0 { background: #1c7ed6; } .exp-1 { background: #e8590c; } .exp-2 { background: #0ca678; } .exp-3 { background: #ae3ec9; }
-.exp-4 { background: #fab005; } .exp-5 { background: #e64980; } .exp-6 { background: #5f3dc4; } .exp-7 { background: #66a80f; }
-.exp-8 { background: #868e96; } .exp-9 { background: #9c6644; }
 .ligne-m .texte a.lien-texte { color: var(--accent); text-decoration: underline; overflow-wrap: anywhere; }
 /* Messages adresses a quelqu'un d'autre (« @[Pseudo] ») : en retrait, plus petits et pales */
 .ligne-m.entre-autres { padding: 7px 14px; }

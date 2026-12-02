@@ -201,7 +201,9 @@ def etat_radio(admin):
             # Une version plus recente que celle de la radio de la station est gardee (Parametres, page Radio)
             'maj': maj_radio(e.get('reseau', 'meshtastic')),
             # Les messages radio adresses a quelqu'un d'autre (« @[Pseudo] ») en petit et pale, sur toutes les pages
-            'attenuer': reglages().get('mesh', {}).get('attenuer') is True}
+            'attenuer': reglages().get('mesh', {}).get('attenuer') is True,
+            # Une pastille de couleur par expediteur de message radio, sur toutes les pages
+            'couleurs': reglages().get('mesh', {}).get('couleurs') is True}
 
 
 def version_num(v):

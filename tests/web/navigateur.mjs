@@ -32,7 +32,7 @@ function scenarioDeBase() {
 }
 function radioPublique() {
   return { active: sc.radioActive, peut: true, qui: 'tous', delai: 60, etat: sc.radioActive ? sc.radioEtat : 'eteinte', nom: 'Prometheus 7a3c',
-    attente: 1, reseau: sc.reseau, max: 228, maj: '', attenuer: sc.attenuer !== false };
+    attente: 1, reseau: sc.reseau, max: 228, maj: '', attenuer: sc.attenuer !== false, couleurs: sc.attenuer !== false };
 }
 const n = () => Math.round(maintenant());
 function reglages() {
@@ -290,8 +290,12 @@ const PAGES = [
   { nom: 'panneau', url: '/panneau/', verifs: [remplis(['#panneau'])] },
   { nom: 'urgence', url: '/urgence/', verifs: [vrai(`document.querySelectorAll('#urgences a').length > 0`, 'des raccourcis d’urgence')] },
   { nom: 'messages', url: '/messages/', verifs: [vrai(`document.querySelectorAll('#fil .msg').length === 4`, '4 messages'), remplis(['#fil .date']),
-    vrai(`document.querySelectorAll('#fil .msg.entre-autres').length === 1 && /@\\[Bob\\]/.test(document.querySelector('#fil .msg.entre-autres').textContent)`, 'seul le message radio adressé à quelqu’un d’autre est grisé (pas celui adressé à la station)')] },
-  { nom: 'messages sans le grisé', url: '/messages/', scenario: { attenuer: false }, verifs: [vrai(`document.querySelectorAll('#fil .msg').length === 4 && !document.querySelector('#fil .entre-autres')`, 'réglage éteint : rien de grisé')] },
+    vrai(`document.querySelectorAll('#fil .msg.entre-autres').length === 1 && /@\\[Bob\\]/.test(document.querySelector('#fil .msg.entre-autres').textContent)`, 'seul le message radio adressé à quelqu’un d’autre est grisé (pas celui adressé à la station)'),
+    vrai(`document.querySelectorAll('#fil .msg .puce-exp').length === 2`, 'une pastille devant les 2 messages radio, aucune devant les messages écrits sur place'),
+    vrai(`/^(puce-exp exp-\\d)\\|\\1$/.test([].map.call(document.querySelectorAll('#fil .msg .puce-exp'), function (p) { return p.className; }).join('|'))`, 'la même couleur pour les 2 messages d’Alice'),
+    vrai(`getComputedStyle(document.querySelector('#fil .msg .puce-exp')).width === '10px'`, 'pastille de 10 px'),
+    vrai(`getComputedStyle(document.querySelector('#fil .msg .puce-exp')).backgroundColor !== 'rgba(0, 0, 0, 0)'`, 'pastille colorée (les couleurs viennent de style.css)')] },
+  { nom: 'messages sans le grisé', url: '/messages/', scenario: { attenuer: false }, verifs: [vrai(`document.querySelectorAll('#fil .msg').length === 4 && !document.querySelector('#fil .entre-autres') && !document.querySelector('#fil .puce-exp')`, 'réglages éteints : rien de grisé, aucune pastille')] },
   { nom: 'ecran', url: '/ecran/', attente: 1500, verifs: [remplis(['#heure', '#date']),
     vrai(`[...document.querySelectorAll('.pave .info')].some(x => /Meshtastic/.test(x.textContent))`, 'l’état de la radio sur un pavé')] },
   { nom: 'ajouter', url: '/ajouter/', verifs: [vrai(`/3,0 Mo/.test(${txt('#doublons')})`, 'la taille du doublon en Mo (règle des 1000)')],

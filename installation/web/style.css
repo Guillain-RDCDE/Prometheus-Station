@@ -120,3 +120,8 @@ a.logo-lien { display: block; }
 .drapeau:hover { opacity: .8; }
 .drapeau svg { border-radius: 2px; box-shadow: 0 0 0 1px var(--trait); }
 .drapeau.choisi { opacity: 1; border-bottom-color: var(--encre); }
+
+/* Une couleur par expediteur de message radio (pastille devant le nom) : les memes sur toutes les pages */
+.exp-0 { background: #1c7ed6; } .exp-1 { background: #e8590c; } .exp-2 { background: #0ca678; } .exp-3 { background: #ae3ec9; }
+.exp-4 { background: #fab005; } .exp-5 { background: #e64980; } .exp-6 { background: #5f3dc4; } .exp-7 { background: #66a80f; }
+.exp-8 { background: #868e96; } .exp-9 { background: #9c6644; }

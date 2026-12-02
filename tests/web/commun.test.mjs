@@ -434,3 +434,15 @@ test('texteAvecLiens : jamais de HTML, ni de javascript:, ni d’adresse e-mail 
   assert.deepEqual(morceaux(''), []);
   assert.deepEqual(morceaux(null), []);
 });
+
+test('adresseAUnAutre : « @[Pseudo] » en tête, sauf si c’est la station (sans casse) ; rien sans arobase', () => {
+  const m = monde();
+  const f = m.ctx.adresseAUnAutre;
+  assert.equal(f('@[Bob] tu me reçois ?', ['Prometheus Station']), true);
+  assert.equal(f('  @[Bob]salut', ['Prometheus Station', undefined]), true);
+  assert.equal(f('@[prometheus station] bonjour', ['Prometheus Station']), false);
+  assert.equal(f('@[Prometheus Station] bonjour', ['', ' prometheus station ']), false);
+  assert.equal(f('Bonjour à tous', ['Prometheus Station']), false);
+  assert.equal(f('merci @[Bob]', ['Prometheus Station']), false);
+  assert.equal(f(undefined, undefined), false);
+});

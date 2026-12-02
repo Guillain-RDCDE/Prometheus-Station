@@ -127,6 +127,15 @@ function lienPropre(brut) {
     else return u;
   }
 }
+// Un message public adresse a quelqu'un d'autre : il commence par « @[Pseudo] » et ce pseudo n'est pas l'un des
+// noms de la station (sans tenir compte des majuscules). Sert a griser ces echanges (reglage mesh.attenuer),
+// sur toutes les pages qui montrent des messages radio.
+function adresseAUnAutre(texte, noms) {
+  var r = /^\s*@\[([^\]]+)\]/.exec(texte || '');
+  if (!r) return false;
+  var moi = (noms || []).filter(Boolean).map(function (x) { return String(x).trim().toLowerCase(); });
+  return moi.indexOf(r[1].trim().toLowerCase()) < 0;
+}
 function texteAvecLiens(parent, texte) {
   texte = texte === undefined || texte === null ? '' : String(texte);
   var debut = 0, m;

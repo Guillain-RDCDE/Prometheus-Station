@@ -199,7 +199,9 @@ def etat_radio(admin):
             # Octets au plus dans un message : depend du reseau (ecrit par prometheus-radio)
             'reseau': e.get('reseau', 'meshtastic'), 'max': e.get('max') or lim.maxi(e.get('reseau', 'meshtastic')),
             # Une version plus recente que celle de la radio de la station est gardee (Parametres, page Radio)
-            'maj': maj_radio(e.get('reseau', 'meshtastic'))}
+            'maj': maj_radio(e.get('reseau', 'meshtastic')),
+            # Les messages radio adresses a quelqu'un d'autre (« @[Pseudo] ») en petit et pale, sur toutes les pages
+            'attenuer': reglages().get('mesh', {}).get('attenuer') is True}
 
 
 def version_num(v):

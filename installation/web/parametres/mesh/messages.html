@@ -139,10 +139,7 @@ function ligneMasquee(m, n) {
 // (MeshCore ecrit ainsi une reponse a une personne precise, que tout le canal recoit)
 function pourAutrui(m) {
   if (m.sens !== 'recu' || m.direct) return false;
-  var r = /^\s*@\[([^\]]+)\]/.exec(m.texte || '');
-  if (!r) return false;
-  var moi = [(station.etat || {}).nom, ((station.details || {}).moi || {}).nom].filter(Boolean).map(function (x) { return x.trim().toLowerCase(); });
-  return moi.indexOf(r[1].trim().toLowerCase()) < 0;
+  return adresseAUnAutre(m.texte, [(station.etat || {}).nom, ((station.details || {}).moi || {}).nom]);
 }
 // Un message. En mode simple : l'heure et le nombre de relais en haut a droite, et les actions (Repondre, Masquer,
 // + trajet) qui apparaissent quand on touche le message. En mode avance : la ligne du signal (SNR, RSSI) et les

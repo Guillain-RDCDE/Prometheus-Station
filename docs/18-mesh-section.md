@@ -136,7 +136,7 @@ Direct messages routed along a known path, and every Meshtastic message, do not 
 In **Messages**, a web address in a message (`https://…`, `www.…` or `instagram.com/…`) is a **link** that opens in a new tab; the rest of the message stays plain text. Three options in **Settings › Radio**, all off by default, help on a channel where many people write:
 
 - **A colour per sender**: a small coloured dot in front of each name, always the same for the same person. The first ten senders each get their own colour; you see at once who sends many messages in a row.
-- **Grey out talk between others**: on a channel, MeshCore users answer each other in public by starting with `@[Nickname]`. Such a message meant for someone else is shown smaller and in grey; one starting with the station's own name stays normal.
+- **Grey out talk between others**: on a channel, MeshCore users answer each other in public by starting with `@[Nickname]`. Such a message meant for someone else is shown smaller and in grey; one starting with the station's own name stays normal. It applies wherever radio messages are listed: the radio's *Messages* page, the last messages of *Status and network*, and the visitors' *Messages* page (so for every visitor).
 - **Hide senders**: a **Hide** button next to each name folds every message of that person into a single line (*12 messages from X hidden*), with **Show** to unfold them and **Unhide** to bring them back. The list is kept by the station, the same on every device; nothing is deleted.
 
 ## Technical log (advanced mode)

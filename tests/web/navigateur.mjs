@@ -32,7 +32,7 @@ function scenarioDeBase() {
 }
 function radioPublique() {
   return { active: sc.radioActive, peut: true, qui: 'tous', delai: 60, etat: sc.radioActive ? sc.radioEtat : 'eteinte', nom: 'Prometheus 7a3c',
-    attente: 1, reseau: sc.reseau, max: 228, maj: '' };
+    attente: 1, reseau: sc.reseau, max: 228, maj: '', attenuer: sc.attenuer !== false };
 }
 const n = () => Math.round(maintenant());
 function reglages() {
@@ -104,7 +104,9 @@ function api(meth, u, corps) {
     case '/api/panneau': return [200, { texte: '# Bienvenue\nLa station est **ouverte** à tous.\n- Eau à la mairie\n- Soins au gymnase' }];
     case '/api/heure': case '/api/recherche': return [200, {}];
     case '/api/messages': return meth === 'POST' ? [200, { id: 'm3' }] : [200, { maintenant: t, admin: false, radio: radioPublique(), messages: [
-      { id: 'm2', nom: 'Lucie', texte: 'Quelqu’un a du lait pour bébé ?', heure: t - 600, radio: 'attente' }, { id: 'm1', nom: '', texte: 'Bonjour à tous', heure: t - 90000 }] }];
+      { id: 'm2', nom: 'Lucie', texte: 'Quelqu’un a du lait pour bébé ?', heure: t - 600, radio: 'attente' }, { id: 'm1', nom: '', texte: 'Bonjour à tous', heure: t - 90000 },
+      { id: 'm0', nom: 'Alice', texte: '@[Bob] tu me reçois ?', heure: t - 90100, radio: 'recu' },
+      { id: 'm9', nom: 'Alice', texte: '@[prometheus 7A3C] bonjour la station', heure: t - 90200, radio: 'recu' }] }];
     case '/api/messages/vider': return [200, { annules: 1 }];
     case '/api/registre': return meth === 'POST' ? [200, { id: 'f9', cle: 'k9' }] : [200, { active: true, lieu: true, admin: false, fiches: [
       { id: 'f1', type: 'sauf', nom: 'Marie Dupont', lieu: 'Gymnase', message: 'Je vais bien.', heure: t - 3600 },
@@ -287,7 +289,9 @@ const PAGES = [
   { nom: 'connexion (nuit)', url: '/connexion.html', theme: 'nuit', capture: 'connexion-nuit.png' },
   { nom: 'panneau', url: '/panneau/', verifs: [remplis(['#panneau'])] },
   { nom: 'urgence', url: '/urgence/', verifs: [vrai(`document.querySelectorAll('#urgences a').length > 0`, 'des raccourcis d’urgence')] },
-  { nom: 'messages', url: '/messages/', verifs: [vrai(`document.querySelectorAll('#fil .msg').length === 2`, '2 messages'), remplis(['#fil .date'])] },
+  { nom: 'messages', url: '/messages/', verifs: [vrai(`document.querySelectorAll('#fil .msg').length === 4`, '4 messages'), remplis(['#fil .date']),
+    vrai(`document.querySelectorAll('#fil .msg.entre-autres').length === 1 && /@\\[Bob\\]/.test(document.querySelector('#fil .msg.entre-autres').textContent)`, 'seul le message radio adressé à quelqu’un d’autre est grisé (pas celui adressé à la station)')] },
+  { nom: 'messages sans le grisé', url: '/messages/', scenario: { attenuer: false }, verifs: [vrai(`document.querySelectorAll('#fil .msg').length === 4 && !document.querySelector('#fil .entre-autres')`, 'réglage éteint : rien de grisé')] },
   { nom: 'ecran', url: '/ecran/', attente: 1500, verifs: [remplis(['#heure', '#date']),
     vrai(`[...document.querySelectorAll('.pave .info')].some(x => /Meshtastic/.test(x.textContent))`, 'l’état de la radio sur un pavé')] },
   { nom: 'ajouter', url: '/ajouter/', verifs: [vrai(`/3,0 Mo/.test(${txt('#doublons')})`, 'la taille du doublon en Mo (règle des 1000)')],

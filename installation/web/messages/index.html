@@ -30,6 +30,9 @@ addEventListener('pageshow', function (e) { if (e.persisted) document.querySelec
   /* Passe par la radio : un mot discret a cote de l'heure */
   .signe-radio { font-size: .68rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--gris); border: 1px solid var(--trait); border-radius: 4px; padding: 1px 5px; }
   .texte-msg { white-space: pre-wrap; overflow-wrap: break-word; line-height: 1.5; }
+  /* Message radio adresse a quelqu'un d'autre (« @[Pseudo] ») : petit et pale (reglage Parametres > Radio) */
+  .msg.entre-autres { padding: 8px 2px; }
+  .msg.entre-autres .entete-msg b, .msg.entre-autres .texte-msg { color: var(--pale); font-weight: 400; font-size: .85rem; }
   .texte-msg a.lien-texte { color: var(--accent); text-decoration: underline; overflow-wrap: anywhere; }
   .effacer { margin-left: auto; font: inherit; font-size: .8rem; color: var(--pale); background: none; border: 0; cursor: pointer; padding: 0 2px; }
   .effacer:hover { color: var(--rouge-urgence); }
@@ -138,6 +141,8 @@ function charger() {
       }
       var qui = m.nom || T('Anonyme', 'Anonymous');
       var msg = document.createElement('div'); msg.className = 'msg';
+      // Recu par la radio et adresse a quelqu'un d'autre (« @[Pseudo] ») : en petit et pale, si le reglage est allume
+      if (m.radio === 'recu' && radio.attenuer && adresseAUnAutre(m.texte, [radio.nom])) msg.className += ' entre-autres';
       var tete = document.createElement('div'); tete.className = 'entete-msg';
       var b = document.createElement('b'); b.textContent = qui;
       // L'heure seule (la date est dans l'intertitre), et un mot discret si le message est passe par la radio

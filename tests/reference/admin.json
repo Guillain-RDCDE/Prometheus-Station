@@ -133,6 +133,7 @@
     "radio": {
      "active": false,
      "attente": 0,
+     "attenuer": false,
      "delai": 60,
      "etat": "eteinte",
      "maj": "",
@@ -150,6 +151,7 @@
    "reponse": {
     "active": false,
     "attente": 0,
+    "attenuer": false,
     "delai": 60,
     "etat": "eteinte",
     "maj": "",
@@ -481,6 +483,7 @@
     "etat": {
      "active": false,
      "attente": 0,
+     "attenuer": false,
      "delai": 60,
      "etat": "eteinte",
      "maj": "",
@@ -596,6 +599,7 @@
     "radio": {
      "active": false,
      "attente": 0,
+     "attenuer": false,
      "delai": 60,
      "etat": "eteinte",
      "maj": "",
@@ -613,6 +617,7 @@
    "reponse": {
     "active": false,
     "attente": 0,
+    "attenuer": false,
     "delai": 60,
     "etat": "eteinte",
     "maj": "",
@@ -1066,6 +1071,7 @@
     "radio": {
      "active": true,
      "attente": 1,
+     "attenuer": false,
      "delai": 30,
      "etat": "eteinte",
      "maj": "",

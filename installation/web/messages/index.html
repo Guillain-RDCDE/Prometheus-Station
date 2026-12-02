@@ -36,6 +36,11 @@ addEventListener('pageshow', function (e) { if (e.persisted) document.querySelec
   /* Une pastille de couleur par expediteur de message radio (reglage Parametres > Radio) */
   .puce-exp { align-self: center; flex: none; width: 10px; height: 10px; border-radius: 50%; margin-right: -4px; }
   .msg.entre-autres .puce-exp { opacity: .5; }
+  /* Ne voir que les messages radio d'une personne : un choix qui reste en haut de l'ecran (le fil est long) */
+  .filtre-exp { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 12px; padding: 8px 2px; background: var(--fond); border-bottom: 1px solid var(--trait); }
+  .filtre-exp[hidden] { display: none; }
+  .filtre-exp select { flex: 1; min-width: 0; max-width: 340px; font: inherit; font-size: .9rem; color: var(--encre); background: var(--carte); border: 1px solid var(--trait); border-radius: 8px; padding: 7px 10px; }
+  .filtre-exp .puce-exp[hidden] { display: none; }
   .texte-msg a.lien-texte { color: var(--accent); text-decoration: underline; overflow-wrap: anywhere; }
   .effacer { margin-left: auto; font: inherit; font-size: .8rem; color: var(--pale); background: none; border: 0; cursor: pointer; padding: 0 2px; }
   .effacer:hover { color: var(--rouge-urgence); }
@@ -70,6 +75,10 @@ addEventListener('pageshow', function (e) { if (e.persisted) document.querySelec
   <a class="retour" id="retour" href="/" data-en="← Home">← Accueil</a>
   <h1 data-en="Messages">Messages</h1>
   <p class="sous-titre" data-en="Visible to everyone connected to the station.">Visibles par tous ceux qui sont connectés à la station.</p>
+  <div class="filtre-exp" id="filtre" hidden>
+    <span class="puce-exp" id="filtre-puce" aria-hidden="true" hidden></span>
+    <select id="filtre-qui" aria-label="Voir les messages de" data-en-aria="Show messages from"></select>
+  </div>
   <div class="fil" id="fil"></div>
   <p class="vide-fil" id="vide" hidden data-en="No messages yet. Write the first one below.">Aucun message pour l’instant. Écrivez le premier ci-dessous.</p>
 </main>
@@ -128,6 +137,29 @@ function afficherNom() {
   }
 }
 
+// Le filtre du haut : « Tous les messages » ou les messages radio d'une seule personne (celles qui ont le plus ecrit
+// d'abord). Il n'apparait qu'avec les couleurs par expediteur allumees et au moins deux personnes entendues.
+var filtreExp = '', filtreVu = '';
+function afficherFiltre(recus, couleurs) {
+  var compte = {}, noms = {};
+  recus.forEach(function (m) { var k = 'nom:' + (m.nom || '?'); compte[k] = (compte[k] || 0) + 1; noms[k] = m.nom || '?'; });
+  var cles = Object.keys(compte).sort(function (a, b) { return compte[b] - compte[a] || noms[a].localeCompare(noms[b]); });
+  if (!couleurs || cles.length < 2 || (filtreExp && !compte[filtreExp])) filtreExp = '';
+  $('filtre').hidden = !couleurs || cles.length < 2;
+  var s = $('filtre-qui'), vu = LANGUE + '|' + cles.map(function (k) { return k + ':' + compte[k]; }).join('|');
+  if (vu !== filtreVu) {   // on ne refait la liste que si elle a change : elle peut etre ouverte sous le doigt
+    filtreVu = vu; s.innerHTML = '';
+    var o = document.createElement('option'); o.value = ''; o.textContent = T('Tous les messages', 'All messages'); s.appendChild(o);
+    cles.forEach(function (k) {
+      o = document.createElement('option'); o.value = k; o.textContent = noms[k] + ' (' + compte[k] + ')'; s.appendChild(o);
+    });
+  }
+  s.value = filtreExp;
+  $('filtre-puce').hidden = !filtreExp;
+  $('filtre-puce').className = 'puce-exp' + (filtreExp ? ' exp-' + couleurs[filtreExp] : '');
+}
+$('filtre-qui').addEventListener('change', function () { filtreExp = this.value; dernierId = null; charger(); });
+
 function charger() {
   lire('/api/messages').then(function (d) {
     ecart = d.maintenant - Date.now() / 1000;
@@ -138,6 +170,8 @@ function charger() {
     var jourPrecedent = '';
     var recus = messages.filter(function (m) { return m.radio === 'recu'; });
     var couleurs = radio.couleurs ? couleursExpediteurs(recus.map(function (m) { return 'nom:' + (m.nom || '?'); })) : null;
+    afficherFiltre(recus, couleurs);
+    if (filtreExp) messages = messages.filter(function (m) { return m.radio === 'recu' && 'nom:' + (m.nom || '?') === filtreExp; });
     messages.forEach(function (m) {
       var jour = leJour(m.heure);
       if (jour !== jourPrecedent) {

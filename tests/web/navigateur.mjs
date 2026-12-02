@@ -106,7 +106,8 @@ function api(meth, u, corps) {
     case '/api/messages': return meth === 'POST' ? [200, { id: 'm3' }] : [200, { maintenant: t, admin: false, radio: radioPublique(), messages: [
       { id: 'm2', nom: 'Lucie', texte: 'Quelqu’un a du lait pour bébé ?', heure: t - 600, radio: 'attente' }, { id: 'm1', nom: '', texte: 'Bonjour à tous', heure: t - 90000 },
       { id: 'm0', nom: 'Alice', texte: '@[Bob] tu me reçois ?', heure: t - 90100, radio: 'recu' },
-      { id: 'm9', nom: 'Alice', texte: '@[prometheus 7A3C] bonjour la station', heure: t - 90200, radio: 'recu' }] }];
+      { id: 'm9', nom: 'Alice', texte: '@[prometheus 7A3C] bonjour la station', heure: t - 90200, radio: 'recu' },
+      { id: 'm8', nom: 'Bob', texte: 'Bien reçu', heure: t - 90300, radio: 'recu' }] }];
     case '/api/messages/vider': return [200, { annules: 1 }];
     case '/api/registre': return meth === 'POST' ? [200, { id: 'f9', cle: 'k9' }] : [200, { active: true, lieu: true, admin: false, fiches: [
       { id: 'f1', type: 'sauf', nom: 'Marie Dupont', lieu: 'Gymnase', message: 'Je vais bien.', heure: t - 3600 },
@@ -289,13 +290,22 @@ const PAGES = [
   { nom: 'connexion (nuit)', url: '/connexion.html', theme: 'nuit', capture: 'connexion-nuit.png' },
   { nom: 'panneau', url: '/panneau/', verifs: [remplis(['#panneau'])] },
   { nom: 'urgence', url: '/urgence/', verifs: [vrai(`document.querySelectorAll('#urgences a').length > 0`, 'des raccourcis d’urgence')] },
-  { nom: 'messages', url: '/messages/', verifs: [vrai(`document.querySelectorAll('#fil .msg').length === 4`, '4 messages'), remplis(['#fil .date']),
+  { nom: 'messages', url: '/messages/', verifs: [vrai(`document.querySelectorAll('#fil .msg').length === 5`, '5 messages'), remplis(['#fil .date']),
     vrai(`document.querySelectorAll('#fil .msg.entre-autres').length === 1 && /@\\[Bob\\]/.test(document.querySelector('#fil .msg.entre-autres').textContent)`, 'seul le message radio adressé à quelqu’un d’autre est grisé (pas celui adressé à la station)'),
-    vrai(`document.querySelectorAll('#fil .msg .puce-exp').length === 2`, 'une pastille devant les 2 messages radio, aucune devant les messages écrits sur place'),
-    vrai(`/^(puce-exp exp-\\d)\\|\\1$/.test([].map.call(document.querySelectorAll('#fil .msg .puce-exp'), function (p) { return p.className; }).join('|'))`, 'la même couleur pour les 2 messages d’Alice'),
+    vrai(`document.querySelectorAll('#fil .msg .puce-exp').length === 3`, 'une pastille devant les 3 messages radio, aucune devant les messages écrits sur place'),
+    vrai(`/^puce-exp exp-(\\d)\\|(?!puce-exp exp-\\1)(puce-exp exp-\\d)\\|\\2$/.test([].map.call(document.querySelectorAll('#fil .msg .puce-exp'), function (p) { return p.className; }).join('|'))`, 'Bob a sa couleur, Alice une autre, la même pour ses 2 messages'),
     vrai(`getComputedStyle(document.querySelector('#fil .msg .puce-exp')).width === '10px'`, 'pastille de 10 px'),
-    vrai(`getComputedStyle(document.querySelector('#fil .msg .puce-exp')).backgroundColor !== 'rgba(0, 0, 0, 0)'`, 'pastille colorée (les couleurs viennent de style.css)')] },
-  { nom: 'messages sans le grisé', url: '/messages/', scenario: { attenuer: false }, verifs: [vrai(`document.querySelectorAll('#fil .msg').length === 4 && !document.querySelector('#fil .entre-autres') && !document.querySelector('#fil .puce-exp')`, 'réglages éteints : rien de grisé, aucune pastille')] },
+    vrai(`getComputedStyle(document.querySelector('#fil .msg .puce-exp')).backgroundColor !== 'rgba(0, 0, 0, 0)'`, 'pastille colorée (les couleurs viennent de style.css)'),
+    vrai(`!document.getElementById('filtre').hidden && [].map.call(document.getElementById('filtre-qui').options, function (o) { return o.textContent; }).join('|') === 'Tous les messages|Alice (2)|Bob (1)'`, 'le filtre du haut : tout le monde, puis les personnes, celle qui a le plus écrit d’abord')],
+    gestes: async p => {
+      const choisir = v => p.eval(`(function () { var s = document.getElementById('filtre-qui'); s.value = ${JSON.stringify(v)}; s.dispatchEvent(new Event('change')); })()`);
+      await choisir('nom:Alice');
+      const un = await p.verif(vrai(`[].map.call(document.querySelectorAll('#fil .msg .entete-msg b'), function (b) { return b.textContent; }).join('|') === 'Alice|Alice'`, 'filtre sur Alice : ses 2 messages seulement'));
+      const puce = await p.verif(vrai(`/exp-\\d/.test(document.getElementById('filtre-puce').className) && !document.getElementById('filtre-puce').hidden`, 'la pastille d’Alice à côté du filtre'));
+      await choisir('');
+      return [un, puce, await p.verif(vrai(`document.querySelectorAll('#fil .msg').length === 5`, 'filtre retiré : les 5 messages reviennent'))];
+    } },
+  { nom: 'messages sans le grisé', url: '/messages/', scenario: { attenuer: false }, verifs: [vrai(`document.querySelectorAll('#fil .msg').length === 5 && !document.querySelector('#fil .entre-autres') && !document.querySelector('#fil .puce-exp') && document.getElementById('filtre').hidden`, 'réglages éteints : rien de grisé, aucune pastille, pas de filtre')] },
   { nom: 'ecran', url: '/ecran/', attente: 1500, verifs: [remplis(['#heure', '#date']),
     vrai(`[...document.querySelectorAll('.pave .info')].some(x => /Meshtastic/.test(x.textContent))`, 'l’état de la radio sur un pavé')] },
   { nom: 'ajouter', url: '/ajouter/', verifs: [vrai(`/3,0 Mo/.test(${txt('#doublons')})`, 'la taille du doublon en Mo (règle des 1000)')],

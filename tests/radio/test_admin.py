@@ -108,6 +108,25 @@ class Page(unittest.TestCase):
         self.assertEqual([(x['id'], x.get('chemin'), x.get('sauts'), x.get('snr')) for x in m],
                          [('a', 'ec46d4', 3, -3), ('b', 'aa', 1, 2), ('c', None, None, None), ('d', None, None, None), ('e', None, None, None)])
 
+    def test_le_nom_de_la_station_ne_part_pas_deux_fois(self):
+        # « Envoyer aussi par radio » : le nom part devant le texte, sauf si c'est deja celui de la radio de la station
+        import glob
+        with open(os.path.join(aide.RADIO, 'etat.json'), 'w') as f:
+            json.dump({'etat': 'ok', 'reseau': 'meshcore', 'nom': 'Prometheus Station'}, f)
+        os.makedirs(os.path.join(aide.RADIO, 'a-envoyer'), exist_ok=True)
+        os.makedirs(os.path.dirname(admin.MESSAGES), exist_ok=True)
+        r = {'radio': {'active': True, 'qui': 'tous', 'delai': 0}, 'mesh': {}}
+        partis = []
+        for nom in (' prometheus station', 'Lucie'):
+            for f in glob.glob(os.path.join(aide.RADIO, 'a-envoyer', '*.json')):
+                os.remove(f)
+            admin.DERNIER_MESSAGE.clear(); admin.DERNIER_RADIO.clear()
+            with mock.patch.object(admin, 'reglages', return_value=r):
+                code, corps = self.poster('/api/messages', {'nom': nom, 'texte': 'Bonjour', 'radio': True})
+            self.assertEqual(code, 200, corps)
+            partis += [json.load(open(f))['texte'] for f in glob.glob(os.path.join(aide.RADIO, 'a-envoyer', '*.json'))]
+        self.assertEqual(partis, ['Bonjour', 'Lucie : Bonjour'])
+
     def test_max_selon_le_reseau(self):
         with open(os.path.join(aide.RADIO, 'etat.json'), 'w') as f:
             json.dump({'etat': 'ok', 'reseau': 'meshcore'}, f)

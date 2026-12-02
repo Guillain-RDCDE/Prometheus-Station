@@ -55,9 +55,9 @@ DEFAUT = {
     # trajet des messages MeshCore (bouton « + trajet » dans Messages ; liste publique des relais par internet),
     # dans Messages : une couleur par expediteur, en gris les messages adresses a quelqu'un d'autre (« @[Pseudo] »),
     # bouton « Masquer » et la liste des expediteurs masques (cles : identifiant, ou « nom:Pseudo ») ; mode avance des
-    # pages de la radio (sinon le mode simple, sans jargon)
+    # pages de la radio (sinon le mode simple, sans jargon) ; les noms des expediteurs affiches sans leurs emojis
     'mesh': {'historique_jours': 90, 'distance': False, 'toutes_cartes': False, 'trajet': False, 'couleurs': False,
-             'attenuer': False, 'masquer': False, 'masques': [], 'avance': False},
+             'attenuer': False, 'masquer': False, 'masques': [], 'avance': False, 'sans_emojis': False},
     # Ecran et clavier branches sur la station (etape 11, la « mallette ») : veille en minutes, 0 = jamais
     'ecran': {'active': False, 'veille': 5},
     # Petit ecran e-ink pose sur le Pi (etape 6) : a desactiver s'il n'est pas branche

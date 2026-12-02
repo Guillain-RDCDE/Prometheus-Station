@@ -89,7 +89,7 @@ function afficherJournal() {
   });
   var liste = j.filter(function (m) { return filtre === 'tout' || (filtre === 'direct' ? m.direct : !m.direct && 'c' + (m.canal || 0) === filtre); });
   // Une seule personne (meme filtre que la page Messages des visiteurs) : parmi les messages du canal choisi
-  filtreExp = afficherFiltreExp($('filtre-exp'), liste.filter(function (m) { return m.sens === 'recu'; }).map(function (m) { return { cle: cleExp(m), nom: m.nom }; }), couleurs, filtreExp);
+  filtreExp = afficherFiltreExp($('filtre-exp'), liste.filter(function (m) { return m.sens === 'recu'; }).map(function (m) { return { cle: cleExp(m), nom: m.nom }; }), couleurs, filtreExp, reglageMesh('sans_emojis'));
   if (filtreExp) liste = liste.filter(function (m) { return m.sens === 'recu' && cleExp(m) === filtreExp; });
   var zone = $('journal'); zone.innerHTML = '';
   document.querySelector('.haut-liste').hidden = !liste.length;
@@ -106,6 +106,8 @@ function afficherJournal() {
   });
 }
 function reglageMesh(k) { return !!(station && station.mesh && station.mesh[k]); }
+// Le nom d'un expediteur comme on l'affiche : sans ses emojis si le reglage est allume
+function nomExp(n) { return reglageMesh('sans_emojis') ? nomSansEmojis(n) : n; }
 
 // ----- Masquer un expediteur (Parametres > Mesh) : la liste est gardee par la station (reglage mesh.masques),
 // la meme sur tous les appareils. Ses messages restent dans le journal : seulement replies ici.
@@ -124,7 +126,7 @@ function ligneMasquee(m, n) {
   var k = cleExp(m), c = el('div', 'ligne-masquee'), ouvert = !!masquesOuverts[k];
   ajouterPuce(c, m);
   c.appendChild(el('span', 'resume', n + (n > 1 ? T(' messages de ', ' messages from ') : T(' message de ', ' message from '))));
-  c.lastChild.appendChild(el('b', '', m.nom || '?'));
+  c.lastChild.appendChild(el('b', '', nomExp(m.nom) || '?'));
   c.lastChild.appendChild(document.createTextNode(n > 1 ? T(' masqués', ' hidden') : T(' masqué', ' hidden')));
   var voir = el('button', 'lien', ouvert ? T('Replier', 'Fold') : T('Afficher', 'Show')); voir.type = 'button';
   voir.onclick = function () { masquesOuverts[k] = !masquesOuverts[k]; afficherJournal(); };
@@ -146,7 +148,7 @@ function pourAutrui(m) {
 var messagesOuverts = {};
 function ligneMessage(m, repondre) {
   var c = el('div', 'ligne-m message'), haut = el('div', 'haut'), avance = MODE === 'complet';
-  var qui = m.sens === 'emis' ? T('La station', 'The station') + (m.direct ? ' → ' + (m.nom_a || m.a) : '') : m.nom;
+  var qui = m.sens === 'emis' ? T('La station', 'The station') + (m.direct ? ' → ' + (m.nom_a || m.a) : '') : nomExp(m.nom);
   ajouterPuce(haut, m);
   if (reglageMesh('attenuer') && pourAutrui(m)) c.classList.add('entre-autres');
   if (m.sens === 'emis') c.classList.add('de-la-station');

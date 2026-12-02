@@ -142,20 +142,32 @@ function couleursExpediteurs(cles) {
   });
   return couleurs;
 }
+// Le nom d'un expediteur sans ses emojis et autres petits dessins (reglage mesh.sans_emojis) : seulement a
+// l'affichage, le vrai nom reste la cle (couleur, filtre, masquer). Un nom fait seulement d'emojis est garde tel
+// quel. Un vieux navigateur qui ne connait pas ces classes de caracteres laisse le nom entier.
+var EMOJIS = null;
+try { EMOJIS = new RegExp('[\\p{Extended_Pictographic}\\p{Regional_Indicator}\\p{Emoji_Modifier}\\p{So}\\u200D\\uFE0F\\u20E3\\u{E0020}-\\u{E007F}]', 'gu'); } catch (e) {}
+function nomSansEmojis(nom) {
+  if (!EMOJIS || !nom) return nom;
+  // (les signes ordinaires comme « ° » ou « © » sont aussi des « symboles » : on ne retire rien avant U+2000)
+  var n = String(nom).replace(EMOJIS, function (c) { return c.codePointAt(0) < 0x2000 ? c : ' '; }).replace(/\s+/g, ' ').trim();
+  return n || nom;
+}
 // Le filtre « une seule personne » au-dessus d'une liste de messages radio : « Tous les messages » puis chaque
 // personne avec son nombre de messages (celles qui ont le plus ecrit d'abord), sa pastille a cote du choix.
 // zone : le bandeau .filtre-exp (un <select> et une .puce-exp) ; entrees : [{cle, nom}] des messages recus ;
-// couleurs : couleursExpediteurs() ou null (reglage eteint) ; choisi : la cle choisie ('' = tous).
+// couleurs : couleursExpediteurs() ou null (reglage eteint) ; choisi : la cle choisie ('' = tous) ;
+// sansEmojis : les noms de la liste sans leurs emojis (reglage mesh.sans_emojis).
 // Il n'apparait qu'avec les couleurs allumees et au moins deux personnes. Rend le choix (vide s'il ne vaut plus).
-function afficherFiltreExp(zone, entrees, couleurs, choisi) {
+function afficherFiltreExp(zone, entrees, couleurs, choisi, sansEmojis) {
   var compte = {}, noms = {};
-  entrees.forEach(function (e) { compte[e.cle] = (compte[e.cle] || 0) + 1; noms[e.cle] = e.nom || '?'; });
+  entrees.forEach(function (e) { compte[e.cle] = (compte[e.cle] || 0) + 1; noms[e.cle] = (sansEmojis ? nomSansEmojis(e.nom) : e.nom) || '?'; });
   var cles = Object.keys(compte).sort(function (a, b) { return compte[b] - compte[a] || noms[a].localeCompare(noms[b]); });
   var montre = !!couleurs && (cles.length > 1 || (!!choisi && !!compte[choisi]));
   if (!montre || !compte[choisi]) choisi = '';
   zone.hidden = !montre;
   var s = zone.querySelector('select'), puce = zone.querySelector('.puce-exp');
-  var vu = LANGUE + '|' + cles.map(function (k) { return k + ':' + compte[k]; }).join('|');
+  var vu = LANGUE + '|' + !!sansEmojis + '|' + cles.map(function (k) { return k + ':' + compte[k]; }).join('|');
   if (vu !== zone.dataset.vu) {   // on ne refait la liste que si elle a change : elle peut etre ouverte sous le doigt
     zone.dataset.vu = vu; s.innerHTML = '';
     var o = document.createElement('option'); o.value = ''; o.textContent = T('Tous les messages', 'All messages'); s.appendChild(o);

@@ -457,3 +457,14 @@ test('couleursExpediteurs : la même personne garde sa couleur, les 10 première
   assert.equal(f(['nom:Personne 3', 'nom:Autre', 'nom:Personne 3'])['nom:Personne 3'], seul['nom:Personne 3']);
   assert.equal(Object.keys(f(undefined)).length, 0);
 });
+
+test('nomSansEmojis : les émojis et petits dessins partent, les lettres accentuées et les chiffres restent', () => {
+  const f = monde().ctx.nomSansEmojis;
+  assert.equal(f('⛺ 44 Tassin Taniere 𝍎𝌆'), '44 Tassin Taniere');
+  assert.equal(f('33_L1P-Wio-1btf 🇫🇷'), '33_L1P-Wio-1btf');
+  assert.equal(f('69VAUG AJ🏠QRA'), '69VAUG AJ QRA');
+  assert.equal(f('44FRANCO 📟 F4IXL'), '44FRANCO F4IXL');
+  assert.equal(f('Zoé d’Ancenis n°2 (été)'), 'Zoé d’Ancenis n°2 (été)');
+  assert.equal(f('👋🏽'), '👋🏽');
+  assert.equal(f(''), '');
+});

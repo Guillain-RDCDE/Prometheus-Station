@@ -227,7 +227,9 @@ def etat_radio(admin):
             # Les messages radio adresses a quelqu'un d'autre (« @[Pseudo] ») en petit et pale, sur toutes les pages
             'attenuer': reglages().get('mesh', {}).get('attenuer') is True,
             # Une pastille de couleur par expediteur de message radio, sur toutes les pages
-            'couleurs': reglages().get('mesh', {}).get('couleurs') is True}
+            'couleurs': reglages().get('mesh', {}).get('couleurs') is True,
+            # Les noms des expediteurs affiches sans leurs emojis
+            'sans_emojis': reglages().get('mesh', {}).get('sans_emojis') is True}
 
 
 def version_num(v):
@@ -729,8 +731,10 @@ class Admin(BaseHTTPRequestHandler):
                     return self.repondre(403, {'erreur': 'Cette fonction est désactivée.'})
                 if not r['peut']:
                     return self.repondre(403, {'erreur': 'Réservé à l’administrateur.'})
-                # Le nom part devant le texte : sur les radios, tout semble venir de la station
-                envoi = (nom + ' : ' if nom else '') + texte
+                # Le nom part devant le texte : sur les radios, tout semble venir de la station. Sauf si ce nom
+                # est deja celui de la radio de la station : les autres le liraient deux fois.
+                meme = nom.strip().lower() == str(r.get('nom') or '').strip().lower()
+                envoi = (nom + ' : ' if nom and not meme else '') + texte
                 if len(envoi.encode()) > r['max']:
                     return self.repondre(400, {'erreur': 'Trop long pour la radio.'})
                 if time.time() - DERNIER_RADIO.get(ip, 0) < r['delai']:

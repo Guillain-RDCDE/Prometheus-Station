@@ -152,7 +152,7 @@ function charger() {
     var jourPrecedent = '';
     var recus = messages.filter(function (m) { return m.radio === 'recu'; });
     var couleurs = radio.couleurs ? couleursExpediteurs(recus.map(function (m) { return 'nom:' + (m.nom || '?'); })) : null;
-    filtreExp = afficherFiltreExp($('filtre'), recus.map(function (m) { return { cle: 'nom:' + (m.nom || '?'), nom: m.nom }; }), couleurs, filtreExp);
+    filtreExp = afficherFiltreExp($('filtre'), recus.map(function (m) { return { cle: 'nom:' + (m.nom || '?'), nom: m.nom }; }), couleurs, filtreExp, radio.sans_emojis);
     if (filtreExp) messages = messages.filter(function (m) { return m.radio === 'recu' && 'nom:' + (m.nom || '?') === filtreExp; });
     messages.forEach(function (m) {
       var jour = leJour(m.heure);
@@ -160,7 +160,7 @@ function charger() {
         var j = document.createElement('div'); j.className = 'jour'; j.textContent = jour;
         fil.appendChild(j); jourPrecedent = jour;
       }
-      var qui = m.nom || T('Anonyme', 'Anonymous');
+      var qui = (m.radio === 'recu' && radio.sans_emojis ? nomSansEmojis(m.nom) : m.nom) || T('Anonyme', 'Anonymous');
       var msg = document.createElement('div'); msg.className = 'msg';
       // Recu par la radio et adresse a quelqu'un d'autre (« @[Pseudo] ») : en petit et pale, si le reglage est allume
       if (m.radio === 'recu' && radio.attenuer && adresseAUnAutre(m.texte, [radio.nom])) msg.className += ' entre-autres';
@@ -203,7 +203,9 @@ function charger() {
 // Radio : la case n'apparait que si la radio est activee (et permise a ce telephone)
 function resteRadio() {
   var n = ($('nom').hidden ? nom : $('nom').value.trim());
-  var envoi = (n ? n + ' : ' : '') + $('texte').value.trim().split(/\s+/).join(' ');
+  // Le nom part devant le texte, sauf si c'est deja celui de la radio de la station (il serait lu deux fois)
+  var meme = n.toLowerCase() === String(radio.nom || '').trim().toLowerCase();
+  var envoi = (n && !meme ? n + ' : ' : '') + $('texte').value.trim().split(/\s+/).join(' ');
   return (radio.max || MAX_RADIO) - octets(envoi);   // la limite depend du reseau (Meshtastic, MeshCore)
 }
 function afficherRadio() {

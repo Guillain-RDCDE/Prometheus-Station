@@ -142,7 +142,8 @@
      "nom": "",
      "peut": false,
      "qui": "tous",
-     "reseau": "meshtastic"
+     "reseau": "meshtastic",
+     "sans_emojis": false
     }
    },
    "scenario": "GET /api/messages (sans connexion)"
@@ -161,7 +162,8 @@
     "nom": "",
     "peut": false,
     "qui": "tous",
-    "reseau": "meshtastic"
+    "reseau": "meshtastic",
+    "sans_emojis": false
    },
    "scenario": "GET /api/radio (sans connexion)"
   },
@@ -217,6 +219,7 @@
      "historique_jours": 90,
      "masquer": false,
      "masques": [],
+     "sans_emojis": false,
      "toutes_cartes": false,
      "trajet": false
     },
@@ -494,7 +497,8 @@
      "nom": "",
      "peut": false,
      "qui": "tous",
-     "reseau": "meshtastic"
+     "reseau": "meshtastic",
+     "sans_emojis": false
     },
     "garde_fou": null,
     "journal": [],
@@ -507,6 +511,7 @@
      "historique_jours": 90,
      "masquer": false,
      "masques": [],
+     "sans_emojis": false,
      "toutes_cartes": false,
      "trajet": false
     },
@@ -611,7 +616,8 @@
      "nom": "",
      "peut": false,
      "qui": "tous",
-     "reseau": "meshtastic"
+     "reseau": "meshtastic",
+     "sans_emojis": false
     }
    },
    "scenario": "GET /api/messages"
@@ -630,7 +636,8 @@
     "nom": "",
     "peut": false,
     "qui": "tous",
-    "reseau": "meshtastic"
+    "reseau": "meshtastic",
+    "sans_emojis": false
    },
    "scenario": "GET /api/radio"
   },
@@ -686,6 +693,7 @@
      "historique_jours": 90,
      "masquer": false,
      "masques": [],
+     "sans_emojis": false,
      "toutes_cartes": false,
      "trajet": false
     },
@@ -928,6 +936,7 @@
      "nom:Bavard",
      "!a1b2c3d4"
     ],
+    "sans_emojis": false,
     "toutes_cartes": false,
     "trajet": false
    },
@@ -1085,7 +1094,8 @@
      "nom": "",
      "peut": true,
      "qui": "tous",
-     "reseau": "meshtastic"
+     "reseau": "meshtastic",
+     "sans_emojis": false
     }
    },
    "scenario": "apres : GET /api/messages"
@@ -1192,6 +1202,7 @@
       "nom:Bavard",
       "!a1b2c3d4"
      ],
+     "sans_emojis": false,
      "toutes_cartes": false,
      "trajet": false
     },

@@ -32,7 +32,7 @@ function scenarioDeBase() {
 }
 function radioPublique() {
   return { active: sc.radioActive, peut: true, qui: 'tous', delai: 60, etat: sc.radioActive ? sc.radioEtat : 'eteinte', nom: 'Prometheus 7a3c',
-    attente: 1, reseau: sc.reseau, max: 228, maj: '', attenuer: sc.attenuer !== false, couleurs: sc.attenuer !== false };
+    attente: 1, reseau: sc.reseau, max: 228, maj: '', attenuer: sc.attenuer !== false, couleurs: sc.attenuer !== false, sans_emojis: sc.sansEmojis === true };
 }
 const n = () => Math.round(maintenant());
 function reglages() {
@@ -105,7 +105,7 @@ function api(meth, u, corps) {
     case '/api/heure': case '/api/recherche': return [200, {}];
     case '/api/messages': return meth === 'POST' ? [200, { id: 'm3' }] : [200, { maintenant: t, admin: sc.messagesAdmin === true, radio: radioPublique(), messages: [
       { id: 'm2', nom: 'Lucie', texte: 'Quelqu’un a du lait pour bébé ?', heure: t - 600, radio: 'attente' }, { id: 'm1', nom: '', texte: 'Bonjour à tous', heure: t - 90000 },
-      { id: 'm0', nom: 'Alice', texte: '@[Bob] tu me reçois ?', heure: t - 90100, radio: 'recu' },
+      { id: 'm0', nom: sc.sansEmojis ? 'Alice 🇫🇷⛺' : 'Alice', texte: '@[Bob] tu me reçois ?', heure: t - 90100, radio: 'recu' },
       { id: 'm9', nom: 'Alice', texte: '@[prometheus 7A3C] bonjour la station', heure: t - 90200, radio: 'recu' },
       Object.assign({ id: 'm8', nom: 'Bob', texte: 'Bien reçu', heure: t - 90300, radio: 'recu' }, sc.messagesAdmin === true ? { chemin: 'ec46d45c2667', sauts: 3, snr: -3 } : {})] }];
     case '/api/messages/vider': return [200, { annules: 1 }];
@@ -317,6 +317,9 @@ const PAGES = [
         await p.verif(vrai(`document.querySelectorAll('#fil .trajet svg circle.relais').length === 2`, 'la carte du trajet')),
         await p.verif(vrai(`getComputedStyle(document.querySelector('#fil .trajet')).display === 'grid'`, 'le panneau a ses styles (trajet.css)'))];
     } },
+  { nom: 'messages (noms sans émojis)', url: '/messages/', scenario: { sansEmojis: true },
+    verifs: [vrai(`[].map.call(document.querySelectorAll('#fil .msg .entete-msg b'), function (b) { return b.textContent; }).join('|') === 'Bob|Alice|Alice|Anonyme|Lucie'`, 'le nom « Alice 🇫🇷⛺ » est affiché « Alice »'),
+      vrai(`/\\|Alice \\(1\\)/.test([].map.call(document.getElementById('filtre-qui').options, function (o) { return o.textContent; }).join('|'))`, 'dans le filtre aussi')] },
   { nom: 'messages sans le grisé', url: '/messages/', scenario: { attenuer: false }, verifs: [vrai(`document.querySelectorAll('#fil .msg').length === 5 && !document.querySelector('#fil .entre-autres') && !document.querySelector('#fil .puce-exp') && document.getElementById('filtre').hidden`, 'réglages éteints : rien de grisé, aucune pastille, pas de filtre')] },
   { nom: 'ecran', url: '/ecran/', attente: 1500, verifs: [remplis(['#heure', '#date']),
     vrai(`[...document.querySelectorAll('.pave .info')].some(x => /Meshtastic/.test(x.textContent))`, 'l’état de la radio sur un pavé')] },

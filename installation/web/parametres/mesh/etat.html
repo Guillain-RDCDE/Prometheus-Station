@@ -90,7 +90,7 @@ function afficherMessages() {
     var c = el('div', 'ligne-m'), h = el('div', 'haut');
     if ((station.mesh || {}).attenuer && m.sens === 'recu' && !m.direct &&
         adresseAUnAutre(m.texte, [(station.etat || {}).nom, ((station.details || {}).moi || {}).nom])) c.classList.add('entre-autres');
-    h.appendChild(el('b', '', m.sens === 'emis' ? T('La station', 'The station') + (m.direct ? ' → ' + (m.nom_a || m.a) : '') : m.nom));
+    h.appendChild(el('b', '', m.sens === 'emis' ? T('La station', 'The station') + (m.direct ? ' → ' + (m.nom_a || m.a) : '') : ((station.mesh || {}).sans_emojis ? nomSansEmojis(m.nom) : m.nom)));
     h.appendChild(el('span', 'heure', heure(m.heure)));
     if (m.direct) h.appendChild(el('span', 'mot', T('direct', 'direct')));
     c.appendChild(h); c.appendChild(el('div', 'texte', m.texte)); z.appendChild(c);

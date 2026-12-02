@@ -103,7 +103,7 @@ function api(meth, u, corps) {
     case '/api/radio': return [200, radioPublique()];
     case '/api/panneau': return [200, { texte: '# Bienvenue\nLa station est **ouverte** à tous.\n- Eau à la mairie\n- Soins au gymnase' }];
     case '/api/heure': case '/api/recherche': return [200, {}];
-    case '/api/messages': return meth === 'POST' ? [200, { id: 'm3' }] : [200, { maintenant: t, admin: false, radio: radioPublique(), messages: [
+    case '/api/messages': return meth === 'POST' ? [200, { id: 'm3' }] : [200, { maintenant: t, admin: sc.messagesAdmin === true, radio: radioPublique(), messages: [
       { id: 'm2', nom: 'Lucie', texte: 'Quelqu’un a du lait pour bébé ?', heure: t - 600, radio: 'attente' }, { id: 'm1', nom: '', texte: 'Bonjour à tous', heure: t - 90000 },
       { id: 'm0', nom: 'Alice', texte: '@[Bob] tu me reçois ?', heure: t - 90100, radio: 'recu' },
       { id: 'm9', nom: 'Alice', texte: '@[prometheus 7A3C] bonjour la station', heure: t - 90200, radio: 'recu' },
@@ -296,7 +296,8 @@ const PAGES = [
     vrai(`/^puce-exp exp-(\\d)\\|(?!puce-exp exp-\\1)(puce-exp exp-\\d)\\|\\2$/.test([].map.call(document.querySelectorAll('#fil .msg .puce-exp'), function (p) { return p.className; }).join('|'))`, 'Bob a sa couleur, Alice une autre, la même pour ses 2 messages'),
     vrai(`getComputedStyle(document.querySelector('#fil .msg .puce-exp')).width === '10px'`, 'pastille de 10 px'),
     vrai(`getComputedStyle(document.querySelector('#fil .msg .puce-exp')).backgroundColor !== 'rgba(0, 0, 0, 0)'`, 'pastille colorée (les couleurs viennent de style.css)'),
-    vrai(`!document.getElementById('filtre').hidden && [].map.call(document.getElementById('filtre-qui').options, function (o) { return o.textContent; }).join('|') === 'Tous les messages|Alice (2)|Bob (1)'`, 'le filtre du haut : tout le monde, puis les personnes, celle qui a le plus écrit d’abord')],
+    vrai(`!document.getElementById('filtre').hidden && [].map.call(document.getElementById('filtre-qui').options, function (o) { return o.textContent; }).join('|') === 'Tous les messages|Alice (2)|Bob (1)'`, 'le filtre du haut : tout le monde, puis les personnes, celle qui a le plus écrit d’abord'),
+    vrai(`${txt('#qui-texte')} === 'Votre prénom :'`, 'un visiteur n’a pas de nom par défaut')],
     gestes: async p => {
       const choisir = v => p.eval(`(function () { var s = document.getElementById('filtre-qui'); s.value = ${JSON.stringify(v)}; s.dispatchEvent(new Event('change')); })()`);
       await choisir('nom:Alice');
@@ -305,6 +306,9 @@ const PAGES = [
       await choisir('');
       return [un, puce, await p.verif(vrai(`document.querySelectorAll('#fil .msg').length === 5`, 'filtre retiré : les 5 messages reviennent'))];
     } },
+  { nom: 'messages (administrateur : le nom de la station par défaut)', url: '/messages/?depuis=parametres', scenario: { messagesAdmin: true },
+    verifs: [vrai(`${txt('#qui-texte')} === 'Vous écrivez en tant que Prometheus 7a3c'`, 'l’administrateur écrit par défaut au nom de la station'),
+      vrai(`!document.getElementById('qui-changer').hidden && document.getElementById('nom').hidden`, 'le bouton « changer » reste là')] },
   { nom: 'messages sans le grisé', url: '/messages/', scenario: { attenuer: false }, verifs: [vrai(`document.querySelectorAll('#fil .msg').length === 5 && !document.querySelector('#fil .entre-autres') && !document.querySelector('#fil .puce-exp') && document.getElementById('filtre').hidden`, 'réglages éteints : rien de grisé, aucune pastille, pas de filtre')] },
   { nom: 'ecran', url: '/ecran/', attente: 1500, verifs: [remplis(['#heure', '#date']),
     vrai(`[...document.querySelectorAll('.pave .info')].some(x => /Meshtastic/.test(x.textContent))`, 'l’état de la radio sur un pavé')] },

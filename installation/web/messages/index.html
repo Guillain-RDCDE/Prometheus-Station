@@ -140,6 +140,8 @@ function charger() {
   lire('/api/messages').then(function (d) {
     ecart = d.maintenant - Date.now() / 1000;
     if (d.radio) { radio = d.radio; afficherRadio(); }
+    // L'administrateur connecte ecrit par defaut au nom de la station, tant qu'il n'a pas choisi un autre nom
+    if (d.admin && nomJamaisChoisi && !nom && radio.nom) { nom = radio.nom; afficherNom(); afficherRadio(); }
     var messages = d.messages.slice().reverse();   // le plus ancien en haut, le plus recent en bas
     var fil = $('fil'), basAvant = innerHeight + scrollY >= document.body.scrollHeight - 80;
     fil.innerHTML = '';
@@ -220,7 +222,7 @@ $('texte').addEventListener('keydown', function (e) {
   if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('form').requestSubmit(); }
 });
 $('qui-changer').onclick = function () { $('nom').hidden = false; $('nom').value = nom; $('nom').focus(); this.hidden = true; $('qui-texte').textContent = T('Votre prénom :', 'Your first name:'); };
-$('nom').addEventListener('change', function () { nom = this.value.trim(); try { localStorage.setItem('nom', nom); } catch (e) {} afficherNom(); charger(); });
+$('nom').addEventListener('change', function () { nom = this.value.trim(); nomJamaisChoisi = false; try { localStorage.setItem('nom', nom); } catch (e) {} afficherNom(); charger(); });
 
 $('form').onsubmit = function (ev) {
   ev.preventDefault();
@@ -235,7 +237,8 @@ $('form').onsubmit = function (ev) {
     });
 };
 
-try { nom = localStorage.getItem('nom') || ''; $('par-radio').checked = localStorage.getItem('par-radio') === '1'; } catch (e) {}
+var nomJamaisChoisi = true;
+try { nomJamaisChoisi = localStorage.getItem('nom') === null; nom = localStorage.getItem('nom') || ''; $('par-radio').checked = localStorage.getItem('par-radio') === '1'; } catch (e) {}
 afficherNom();
 charger();
 setInterval(charger, 15000);   // les nouveaux messages arrivent tout seuls

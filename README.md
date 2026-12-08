@@ -2,6 +2,8 @@
 
 ![Prometheus Station — knowledge, even when everything goes dark](social-preview.png)
 
+<p align="center"><a href="https://ko-fi.com/guillainrdcde"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi"></a></p>
+
 ### 🔥 A lighthouse when everything burns
 
 </div>
@@ -137,7 +139,3 @@ MSF, ICRC, Red Cross, and all humanitarian organizations: You have explicit perm
 **If you build this, share your experience.** Every deployment teaches us something.
 
 ---
-
----
-
-<p align="center">If this project is useful to you, you can buy me a coffee :)<br><br><a href="https://ko-fi.com/guillainrdcde"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi"></a></p>
